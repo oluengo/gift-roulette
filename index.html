@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-mode="classic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Amigo invisible</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
+<style>
+  :root{
+    --bg:#f5f4f0; --card:rgba(255,255,255,.82); --solid:#fff; --text:#16161a; --muted:#6c6c78; --line:#e6e4de; --field:#fff;
+    --ok:#15803d; --ok-bg:#ecfdf3; --err:#c81e1e; --err-bg:#fef2f2;
+    --shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(20,20,40,.07);
+    --a1:#ff5a36; --a2:#e0245e; --hl:#f5b83d;
+    --grad:linear-gradient(135deg,var(--a1),var(--a2));
+    --soft:color-mix(in srgb,var(--a1) 12%,transparent);
+    --r:18px; --display:"Bricolage Grotesque Variable",system-ui,sans-serif;
+  }
+  [data-theme="dark"]{
+    --bg:#0e0e12; --card:rgba(26,26,34,.78); --solid:#1a1a22; --text:#f3f3f6; --muted:#9d9dac; --line:#2c2c37; --field:#13131a;
+    --ok:#4ade80; --ok-bg:rgba(74,222,128,.1); --err:#f87171; --err-bg:rgba(248,113,113,.1);
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+    --soft:color-mix(in srgb,var(--a1) 20%,transparent);
+  }
+  [data-mode="pongo"]{ --a1:#8b5cf6; --a2:#ec4899; --hl:#c6f432; }
+
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{margin:0;color:var(--text);background:var(--bg);min-height:100vh;
+    font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .3s,color .3s;overflow-x:hidden}
+  body::before,body::after{content:"";position:fixed;z-index:-1;width:60vmax;height:60vmax;border-radius:50%;filter:blur(80px);opacity:.22;pointer-events:none;transition:background .6s}
+  body::before{background:var(--a1);top:-25vmax;left:-20vmax;animation:drift 22s ease-in-out infinite alternate}
+  body::after{background:var(--a2);bottom:-30vmax;right:-25vmax;animation:drift 26s ease-in-out infinite alternate-reverse}
+  [data-theme="dark"] body::before,[data-theme="dark"] body::after{opacity:.16}
+  @keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.1)}}
+  main{max-width:760px;margin:0 auto;padding:18px 16px 72px}
+
+  /* barra superior */
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:1.05rem}
+  .logo{width:36px;height:36px;border-radius:11px;background:var(--grad);display:grid;place-items:center;font-size:1.1rem;box-shadow:0 6px 16px color-mix(in srgb,var(--a2) 35%,transparent)}
+  .tools{display:flex;gap:8px;align-items:center}
+  .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;backdrop-filter:blur(10px)}
+  .seg button{border:0;background:transparent;color:var(--muted);padding:5px 11px;border-radius:999px;font-weight:600;font-size:.8rem;cursor:pointer}
+  .seg button.on{background:var(--text);color:var(--bg)}
+  .iconbtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(10px);padding:0}
+  .iconbtn svg{width:18px;height:18px}
+
+  /* tipografía */
+  h1,h2,.display{font-family:var(--display);letter-spacing:-.02em}
+  .hero h1{font-size:clamp(2.2rem,7vw,3.4rem);line-height:1.02;margin:0 0 10px;font-weight:800}
+  .gtext{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);margin:0 0 28px;max-width:560px;font-size:1.05rem}
+  h2{font-size:1.15rem;margin:0 0 14px;display:flex;align-items:center;gap:10px;font-weight:700}
+  .step{width:26px;height:26px;border-radius:8px;background:var(--soft);color:var(--a2);display:grid;place-items:center;font-size:.85rem;font-weight:800;flex:none}
+  .opt{color:var(--muted);font-weight:500;font-size:.85rem;font-family:system-ui,sans-serif;letter-spacing:0}
+
+  /* tarjetas y campos */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-bottom:16px;box-shadow:var(--shadow);backdrop-filter:blur(14px)}
+  label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:5px;font-weight:500}
+  input,select{width:100%;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--field);color:var(--text);transition:border-color .15s,box-shadow .15s}
+  input::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
+  input:focus,select:focus{outline:none;border-color:var(--a1);box-shadow:0 0 0 4px var(--soft)}
+  .grid{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+  .row{display:grid;gap:8px;align-items:center;margin-bottom:8px}
+  .row.p{grid-template-columns:1fr 1fr 1.4fr 46px}
+  .row.ex{grid-template-columns:1fr 1fr auto 46px}
+  .hint{font-size:.85rem;color:var(--muted);margin:10px 0 0}
+  .hidden{display:none !important}
+
+  /* botones */
+  button{font:inherit;cursor:pointer}
+  .btn{border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:12px;padding:10px 16px;font-weight:600;transition:transform .12s,box-shadow .2s,background .2s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn.primary{border:0;background:var(--grad);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--a2) 30%,transparent)}
+  .btn.primary:hover{box-shadow:0 10px 26px color-mix(in srgb,var(--a2) 42%,transparent)}
+  .btn.big{padding:15px 26px;font-size:1.05rem;border-radius:14px}
+  .btn.small{padding:7px 12px;font-size:.85rem;border-radius:10px}
+  .btn:disabled{opacity:.6;transform:none;cursor:wait}
+  .x{height:46px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:12px}
+  .x:hover{color:var(--err);border-color:var(--err)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .msg{padding:11px 14px;border-radius:12px;margin-top:12px;font-size:.92rem}
+  .msg.err{background:var(--err-bg);color:var(--err)} .msg.ok{background:var(--ok-bg);color:var(--ok)}
+  .chk{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);white-space:nowrap;margin:0}
+  .chk input{width:auto;height:auto;accent-color:var(--a2)}
+
+  /* selector de modo */
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  .mode{position:relative;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--text);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);backdrop-filter:blur(14px);transition:transform .15s,border-color .2s}
+  .mode:hover{transform:translateY(-2px)}
+  .mode .em{font-size:1.8rem;display:block;margin-bottom:6px;transition:transform .3s}
+  .mode b{font-family:var(--display);font-size:1.2rem;display:block}
+  .mode span.d{color:var(--muted);font-size:.88rem}
+  .mode.on{border-color:transparent;background:linear-gradient(var(--solid),var(--solid)) padding-box,var(--grad) border-box}
+  .mode.on .em{transform:rotate(-8deg) scale(1.1)}
+  .mode.on::after{content:"✓";position:absolute;top:14px;right:14px;width:24px;height:24px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-size:.8rem;font-weight:800}
+
+  /* resultados */
+  table{width:100%;border-collapse:collapse}
+  td{padding:12px 4px;border-top:1px solid var(--line);vertical-align:middle}
+  .pin{font-family:ui-monospace,SFMono-Regular,monospace;font-weight:700;background:var(--soft);color:var(--a2);padding:2px 8px;border-radius:7px;letter-spacing:.08em}
+  .mono{font-family:ui-monospace,monospace;font-size:.8rem;word-break:break-all}
+  .tc{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .tag{display:inline-block;font-size:.72rem;font-weight:700;background:color-mix(in srgb,#8b5cf6 15%,transparent);color:#8b5cf6;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+  .st{font-size:.8rem;margin-top:3px} .st.ok{color:var(--ok)} .st.err{color:var(--err)}
+  .meta{color:var(--muted)}
+  a{color:var(--a2)}
+
+  /* revelación */
+  .center{text-align:center}
+  .eyebrow{display:inline-block;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--a2);background:var(--soft);padding:5px 12px;border-radius:999px;margin-bottom:14px}
+  .reveal h1{font-size:clamp(1.6rem,6vw,2.2rem);margin:0 0 6px}
+  .stage{perspective:1200px;margin:22px auto 20px;width:min(300px,100%);height:260px}
+  .flip{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.2,.9,.25,1.15)}
+  .flipped .flip{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+  .front{background:var(--grad);box-shadow:0 20px 50px color-mix(in srgb,var(--a2) 35%,transparent);overflow:hidden}
+  .front::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.35),transparent 55%)}
+  .front svg{width:58%;position:relative;animation:bob 3.2s ease-in-out infinite}
+  [data-mode="pongo"] .front svg{animation:wobble 2.4s ease-in-out infinite}
+  .sticker{position:absolute;top:16px;right:16px;background:var(--hl);color:#111;font-family:var(--display);font-weight:800;font-size:.8rem;padding:5px 10px;border-radius:999px;transform:rotate(8deg)}
+  .back{transform:rotateY(180deg);background:linear-gradient(var(--solid),var(--solid)) padding-box,var(--grad) border-box;border:2px solid transparent;box-shadow:var(--shadow)}
+  .to-label{color:var(--muted);font-size:.95rem;margin:0}
+  .big{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,10vw,3.1rem);line-height:1.05;margin:6px 0 10px;word-break:break-word}
+  .tagline{font-size:.9rem;color:var(--muted);margin:0;max-width:240px}
+  .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 6px}
+  .chip{background:var(--field);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem}
+  .pinbox{max-width:300px;margin:0 auto}
+  .pinbox input{text-align:center;font-size:1.6rem;letter-spacing:.5em;height:58px;font-family:ui-monospace,monospace;font-weight:700;padding-left:.5em}
+  @keyframes bob{50%{transform:translateY(-8px)}}
+  @keyframes wobble{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-6px)}}
+  @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+  .shake{animation:shake .4s}
+  ul.rsvp{list-style:none;padding:0;margin:0}
+  ul.rsvp li{padding:9px 0;border-top:1px solid var(--line)}
+  .foot{color:var(--muted);font-size:.82rem;text-align:center;margin-top:18px}
+  canvas.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none !important;transition:none !important}
+  }
+  @media (max-width:600px){
+    .grid,.modes{grid-template-columns:1fr}
+    .modes{grid-template-columns:1fr 1fr}
+    .row.p{grid-template-columns:1fr 1fr 46px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+    .row.p .pk{grid-column:1/3;grid-row:2}
+    .row.ex{grid-template-columns:1fr 1fr 46px}
+    .row.ex .chk{grid-column:1/3}
+    td{display:block;border:0;padding:4px 0}
+    tr{display:block;border-top:1px solid var(--line);padding:12px 0}
+    .tc{justify-content:flex-start}
+    .card{padding:18px}
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header class="top">
+  <div class="brand"><div class="logo" id="logo">🎁</div><span data-i18n="app.name">Amigo invisible</span></div>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Idioma"><button data-lang="es">ES</button><button data-lang="ca">CA</button><button data-lang="en">EN</button></div>
+    <button class="iconbtn" id="themeBtn" aria-label="Tema"></button>
+  </div>
+</header>
+
+<!-- ================= ORGANIZADOR ================= -->
+<section id="org" class="hidden">
+  <div class="hero">
+    <h1><span class="gtext" data-i18n="org.title">Haz el sorteo.</span><br><span data-i18n="org.title2">Guarda el secreto.</span></h1>
+    <p data-i18n="org.sub"></p>
+  </div>
+
+  <div class="modes" role="radiogroup">
+    <button class="mode" data-mode="classic" role="radio"><span class="em">🎁</span><b data-i18n="mode.classic">Clásico</b><span class="d" data-i18n="mode.classic.d"></span></button>
+    <button class="mode" data-mode="pongo" role="radio"><span class="em">😈</span><b data-i18n="mode.pongo">Pongo</b><span class="d" data-i18n="mode.pongo.d"></span></button>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">1</span><span data-i18n="s.event"></span></h2>
+    <div class="grid">
+      <div><label for="title" data-i18n="f.title"></label><input id="title"></div>
+      <div><label for="date" data-i18n="f.date"></label><input id="date" type="date"></div>
+      <div><label for="budget" id="budgetLabel"></label><input id="budget"></div>
+      <div><label for="orgPhone" data-i18n="f.orgPhone"></label><input id="orgPhone" type="tel" data-i18n-ph="ph.optional"></div>
+      <div><label for="expDays" data-i18n="f.exp"></label><input id="expDays" type="number" min="1" max="60" value="60"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">2</span><span data-i18n="s.people"></span></h2>
+    <div id="people"></div>
+    <div class="actions"><button class="btn" id="addPerson" data-i18n="btn.addPerson"></button></div>
+    <p class="hint" data-i18n-html="hint.people"></p>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">3</span><span data-i18n="s.excl"></span> <span class="opt" data-i18n="optional"></span></h2>
+    <div id="excl"></div>
+    <div class="actions"><button class="btn" id="addEx" data-i18n="btn.addEx"></button></div>
+    <p class="hint" data-i18n="hint.excl"></p>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">4</span>Nostr <span class="opt" data-i18n="nostr.only"></span></h2>
+    <div class="grid">
+      <div><label for="signMode" data-i18n="f.sign"></label>
+        <select id="signMode">
+          <option value="ext" data-i18n="opt.ext"></option>
+          <option value="bunker" data-i18n="opt.bunker"></option>
+          <option value="temp" data-i18n="opt.temp"></option>
+        </select></div>
+      <div id="bunkerBox" class="hidden"><label for="bunker">URL bunker://</label><input id="bunker" placeholder="bunker://…"></div>
+    </div>
+    <div style="margin-top:14px"><label for="relays" data-i18n="f.relays"></label><input id="relays"></div>
+    <p class="hint" data-i18n="hint.nostr"></p>
+  </div>
+
+  <div class="actions"><button class="btn primary big" id="draw" data-i18n="btn.draw"></button></div>
+  <div id="drawMsg"></div>
+
+  <div class="card hidden" id="results" style="margin-top:18px">
+    <h2><span class="step">✓</span><span data-i18n="s.results"></span></h2>
+    <p class="hint" style="margin:0 0 12px" data-i18n-html="hint.results"></p>
+    <p class="hint hidden" id="panelBox" style="margin:0 0 12px"><span data-i18n="panel.label"></span> <a id="panelLink" target="_blank" rel="noopener" data-i18n="panel.open"></a> · <button class="btn small" id="copyPanel" data-i18n="btn.copyLink"></button></p>
+    <p class="hint hidden" id="tempKeyBox" style="margin:0 0 12px"><span data-i18n="tempkey"></span><br><span class="mono" id="tempKey"></span></p>
+    <table><tbody id="resBody"></tbody></table>
+  </div>
+</section>
+
+<!-- ================= PARTICIPANTE (enlace + PIN) ================= -->
+<section id="part" class="hidden">
+  <div class="card center reveal">
+    <span class="eyebrow" id="pTitle"></span>
+    <h1 id="pHello"></h1>
+    <p class="meta" id="pAsk" style="margin:0"></p>
+    <div class="stage" id="stage">
+      <div class="flip">
+        <div class="face front" id="front"></div>
+        <div class="face back">
+          <p class="to-label" id="pToLabel"></p>
+          <div class="big gtext" id="pTo"></div>
+          <p class="tagline" id="pTagline"></p>
+        </div>
+      </div>
+    </div>
+
+    <div id="pLock" class="pinbox">
+      <input id="pin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="····" aria-label="PIN">
+      <div class="actions" style="justify-content:center"><button class="btn primary big" id="unlock" data-i18n="btn.reveal"></button></div>
+      <p class="hint" data-i18n="part.pinHint"></p>
+      <div id="pMsg"></div>
+    </div>
+
+    <div id="pShow" class="hidden">
+      <div class="chips" id="pInfo"></div>
+      <div class="actions" style="justify-content:center">
+        <a id="confirm" class="hidden" target="_blank" rel="noopener"><button class="btn primary" data-i18n="btn.confirmWa"></button></a>
+        <button class="btn" id="hide" data-i18n="btn.hide"></button>
+      </div>
+      <p class="hint" data-i18n="part.again"></p>
+      <p class="hint hidden" id="pNostr"><span data-i18n="part.nostrQ"></span> <a id="pNostrLink" target="_blank" rel="noopener" data-i18n="part.nostrLink"></a></p>
+    </div>
+  </div>
+  <p class="foot" data-i18n="part.footer"></p>
+</section>
+
+<!-- ================= EVENTO NOSTR ================= -->
+<section id="ev" class="hidden">
+  <div class="card center reveal">
+    <span class="eyebrow" id="evEyebrow">Nostr</span>
+    <h1 id="evTitle"></h1>
+    <p class="meta" id="evInfo"></p>
+  </div>
+  <div class="card center hidden" id="evMine">
+    <h2 style="justify-content:center" data-i18n="ev.mine"></h2>
+    <div id="evLogin">
+      <p class="meta" data-i18n="ev.loginHint"></p>
+      <div class="actions" style="justify-content:center">
+        <button class="btn primary" id="evExt" data-i18n="btn.ext"></button>
+        <button class="btn" id="evBunkerBtn">Bunker (NIP-46)</button>
+      </div>
+      <div id="evBunkerBox" class="hidden pinbox" style="margin-top:12px">
+        <input id="evBunker" placeholder="bunker://…">
+        <div class="actions" style="justify-content:center"><button class="btn primary" id="evBunkerGo" data-i18n="btn.connect"></button></div>
+      </div>
+    </div>
+    <div id="evResult"></div>
+  </div>
+  <div class="card hidden" id="evRsvpCard">
+    <h2><span data-i18n="ev.confirmed"></span> <span class="opt" id="evCount"></span></h2>
+    <ul class="rsvp" id="evRsvps"></ul>
+  </div>
+</section>
+
+</main>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const enc = new TextEncoder(), dec = new TextDecoder();
+const ITER = 250000;
+
+// ================= IDIOMAS =================
+const I18N = {
+es: {
+  "app.name":"Amigo invisible","org.title":"Haz el sorteo.","org.title2":"Guarda el secreto.",
+  "org.sub":"Cada persona recibe su enlace privado. Nadie ve el reparto, ni siquiera tú. No se guarda nada en ningún servidor.",
+  "mode.classic":"Clásico","mode.classic.d":"Un regalo de verdad, con presupuesto.",
+  "mode.pongo":"Pongo","mode.pongo.d":"Lo más absurdo e inútil posible. Precio simbólico.",
+  "s.event":"Evento","f.title":"Nombre del evento","ph.title.classic":"Navidad 2026","ph.title.pongo":"Pongo navideño 2026",
+  "f.date":"Fecha del intercambio","f.budget.classic":"Presupuesto máximo","f.budget.pongo":"Precio simbólico",
+  "ph.budget.classic":"20 €","ph.budget.pongo":"3 €",
+  "f.orgPhone":"Tu móvil (para confirmar asistencia)","ph.optional":"Opcional","f.exp":"Caduca días después del evento (máx. 60)",
+  "s.people":"Participantes","btn.addPerson":"+ Añadir persona",
+  "hint.people":"Cada persona recibe un <b>PIN aleatorio</b> que se envía en un mensaje aparte del enlace. Con móvil, podrás enviar ambos directamente por WhatsApp. Si añades su <b>npub</b>, además recibe la asignación por mensaje privado de Nostr (NIP-17).",
+  "ph.name":"Nombre","ph.phone":"Móvil","ph.npub":"npub (opcional)","remove":"Quitar","mutual":"Mutua",
+  "s.excl":"Exclusiones","optional":"(opcional)","btn.addEx":"+ Añadir exclusión","hint.excl":"Ej.: parejas o convivientes que no deben tocarse entre sí.",
+  "nostr.only":"(solo si alguien tiene npub)","f.sign":"Firmar como organizador con",
+  "opt.ext":"Extensión del navegador (NIP-07)","opt.bunker":"Firmante remoto / bunker (NIP-46)","opt.temp":"Clave temporal (sin cuenta)",
+  "f.relays":"Relays (separados por comas)",
+  "hint.nostr":"Se publica un evento de calendario público (NIP-52) con el título y la fecha, nunca con los nombres. Todo lleva caducidad NIP-40: los relays que la respetan lo borran pasada la fecha.",
+  "btn.draw":"Hacer sorteo","btn.redraw":"Repetir sorteo","s.results":"Enlaces para enviar",
+  "hint.results":"No ves a quién le toca a quién. <b>No cierres esta página</b> hasta haberlos enviado todos: si la cierras, tendrás que repetir el sorteo.",
+  "panel.label":"Panel del evento en Nostr (confirmaciones):","panel.open":"abrir","btn.copyLink":"Copiar enlace",
+  "tempkey":"Clave temporal del organizador (guárdala solo si quieres modificar el evento después):",
+  "err.min3":"Hacen falta al menos 3 participantes.","err.dupe":"Hay nombres repetidos. Añade una inicial para distinguirlos.",
+  "err.phone":"El móvil de {n} parece incompleto.","err.lib":"No se ha podido cargar la librería de Nostr. Revisa la conexión.",
+  "err.npub":"La npub de {n} no es válida.","err.dateNostr":"Para publicar en Nostr hace falta la fecha del intercambio.",
+  "err.impossible":"Con esas exclusiones no hay ningún sorteo posible. Quita alguna.",
+  "st.connecting":"Conectando con Nostr…","st.publishing":"Publicando evento…","st.links":"Generando enlaces…","st.sending":"Enviando por Nostr…",
+  "err.noRelay":"Ningún relay ha aceptado el evento.","ok.draw":"Sorteo hecho. Si lo repites, los enlaces y mensajes anteriores quedan obsoletos.",
+  "err.nostrHint":"Puedes cambiar a «Clave temporal» o quitar las npub.",
+  "nostr.sent":"Nostr: enviado ✓ ({n} relays)","nostr.none":"Nostr: ningún relay lo aceptó","nostr.error":"Nostr: error al enviar","nostr.pending":"Nostr: pendiente…",
+  "res.pin":"PIN:","res.apart":"(envíalo aparte)","btn.waLink":"1 · Enlace","btn.waPin":"2 · PIN","btn.copyMsg":"Copiar mensaje","btn.copyPin":"Copiar PIN","copied":"Copiado ✓",
+  "msg.link.classic":"🎁 {t}\nHola {n}, ya está hecho el sorteo del amigo invisible.\nAbre tu enlace para ver a quién le regalas:\n{u}\nTu PIN te lo envío en otro mensaje.",
+  "msg.link.pongo":"😈 {t}\nHola {n}, ya tenemos sorteo del amigo invisible pongo.\nAbre tu enlace para descubrir a tu víctima:\n{u}\nEl PIN te llega en otro mensaje.",
+  "msg.pin":"🔑 Tu PIN del amigo invisible: {p}",
+  "msg.dm.classic":"🎁 {t}\nHola {n}, te toca regalar a: {to}","msg.dm.pongo":"😈 {t}\nHola {n}, tu víctima es: {to}\nCuanto más inútil, mejor.",
+  "msg.dmConfirm":"Confirma asistencia aquí: {u}",
+  "ev.budget.classic":"Presupuesto máximo: {b}","ev.budget.pongo":"Precio simbólico: {b}",
+  "chip.budget.classic":"💶 Máx. {b}","chip.budget.pongo":"🪙 Simbólico: {b}",
+  "part.invalid":"Este enlace no es válido o está incompleto.","part.expired":"Este sorteo ha caducado.",
+  "part.hello":"Hola {n} 👋","part.ask.classic":"Introduce tu PIN para ver a quién le regalas.","part.ask.pongo":"Introduce tu PIN para descubrir a tu víctima.",
+  "part.pinHint":"Te lo ha enviado el organizador en un mensaje aparte.","part.wrong":"PIN incorrecto.","part.checking":"Abriendo…",
+  "btn.reveal":"Descubrir","part.to.classic":"Te toca regalar a","part.to.pongo":"Tu víctima es",
+  "tag.classic":"Piensa en algo que le haga ilusión de verdad.","tag.pongo":"Cuanto más inútil, mejor. Puntos extra si no sabe dónde ponerlo.",
+  "sticker":"¿¿??","btn.confirmWa":"Confirmar asistencia por WhatsApp","btn.hide":"Ocultar",
+  "part.again":"Puedes volver a abrir este enlace cuando quieras.","part.nostrQ":"¿Usas Nostr?","part.nostrLink":"Ver el evento y confirmar ahí",
+  "part.footer":"No se guarda nada en ningún servidor: la información va cifrada dentro de tu enlace.",
+  "part.confirmTxt":"Confirmo mi asistencia al amigo invisible \"{t}\". — {n}",
+  "ev.mine":"Tu amigo invisible","ev.loginHint":"Entra con tu cuenta de Nostr para ver tu asignación y confirmar asistencia.",
+  "btn.ext":"Extensión (NIP-07)","btn.connect":"Conectar","ev.confirmed":"Confirmados",
+  "ev.loading":"Cargando evento desde Nostr…","ev.invalid":"Enlace de evento no válido o sin conexión.",
+  "ev.notFound":"No se encuentra el evento. Puede que haya caducado y se haya borrado.","ev.expired":"Este evento ha caducado.",
+  "ev.noRsvp":"Aún no ha confirmado nadie por Nostr.","ev.connecting":"Conectando…","ev.searching":"Buscando tu mensaje privado…",
+  "ev.noAssign":"No hay ninguna asignación para esta cuenta en este sorteo.","ev.confirm":"Confirmar asistencia",
+  "ev.confirmedOk":"Asistencia confirmada ✓","ev.rsvpNone":"Ningún relay aceptó la confirmación.",
+  "err.noExt":"No se detecta ninguna extensión de Nostr (Alby, nos2x…).","err.noNip44":"Tu extensión no soporta cifrado NIP-44.","err.badBunker":"La URL bunker:// no es válida.",
+  "theme":"Cambiar tema"
+},
+en: {
+  "app.name":"Secret Santa","org.title":"Draw the names.","org.title2":"Keep the secret.",
+  "org.sub":"Everyone gets their own private link. Nobody sees the pairings, not even you. Nothing is stored on any server.",
+  "mode.classic":"Classic","mode.classic.d":"A real gift, with a budget.",
+  "mode.pongo":"Pongo","mode.pongo.d":"The most absurd, useless thing possible. Token price.",
+  "s.event":"Event","f.title":"Event name","ph.title.classic":"Christmas 2026","ph.title.pongo":"Pongo Christmas 2026",
+  "f.date":"Exchange date","f.budget.classic":"Maximum budget","f.budget.pongo":"Token price",
+  "ph.budget.classic":"€20","ph.budget.pongo":"€3",
+  "f.orgPhone":"Your phone (for RSVPs)","ph.optional":"Optional","f.exp":"Expires days after the event (max. 60)",
+  "s.people":"Participants","btn.addPerson":"+ Add person",
+  "hint.people":"Everyone gets a <b>random PIN</b>, sent in a separate message from the link. With a phone number you can send both straight to WhatsApp. If you add their <b>npub</b>, they also get the assignment as a private Nostr message (NIP-17).",
+  "ph.name":"Name","ph.phone":"Phone","ph.npub":"npub (optional)","remove":"Remove","mutual":"Both ways",
+  "s.excl":"Exclusions","optional":"(optional)","btn.addEx":"+ Add exclusion","hint.excl":"E.g. couples or housemates who shouldn't draw each other.",
+  "nostr.only":"(only if someone has an npub)","f.sign":"Sign as organizer with",
+  "opt.ext":"Browser extension (NIP-07)","opt.bunker":"Remote signer / bunker (NIP-46)","opt.temp":"Temporary key (no account)",
+  "f.relays":"Relays (comma-separated)",
+  "hint.nostr":"A public calendar event (NIP-52) is published with the title and date, never the names. Everything carries a NIP-40 expiration: relays that honour it delete it after the date.",
+  "btn.draw":"Draw names","btn.redraw":"Draw again","s.results":"Links to send",
+  "hint.results":"You can't see who got whom. <b>Don't close this page</b> until you've sent them all: if you close it, you'll have to draw again.",
+  "panel.label":"Nostr event page (RSVPs):","panel.open":"open","btn.copyLink":"Copy link",
+  "tempkey":"Organizer's temporary key (only save it if you want to edit the event later):",
+  "err.min3":"You need at least 3 participants.","err.dupe":"There are duplicate names. Add an initial to tell them apart.",
+  "err.phone":"{n}'s phone number looks incomplete.","err.lib":"Couldn't load the Nostr library. Check your connection.",
+  "err.npub":"{n}'s npub isn't valid.","err.dateNostr":"Publishing to Nostr needs the exchange date.",
+  "err.impossible":"With those exclusions no draw is possible. Remove one.",
+  "st.connecting":"Connecting to Nostr…","st.publishing":"Publishing event…","st.links":"Generating links…","st.sending":"Sending via Nostr…",
+  "err.noRelay":"No relay accepted the event.","ok.draw":"Done! If you draw again, the previous links and messages become obsolete.",
+  "err.nostrHint":"You can switch to “Temporary key” or remove the npubs.",
+  "nostr.sent":"Nostr: sent ✓ ({n} relays)","nostr.none":"Nostr: no relay accepted it","nostr.error":"Nostr: sending failed","nostr.pending":"Nostr: pending…",
+  "res.pin":"PIN:","res.apart":"(send it separately)","btn.waLink":"1 · Link","btn.waPin":"2 · PIN","btn.copyMsg":"Copy message","btn.copyPin":"Copy PIN","copied":"Copied ✓",
+  "msg.link.classic":"🎁 {t}\nHi {n}, the Secret Santa draw is done.\nOpen your link to see who you're buying for:\n{u}\nI'll send your PIN in another message.",
+  "msg.link.pongo":"😈 {t}\nHi {n}, the Pongo Secret Santa draw is done.\nOpen your link to meet your victim:\n{u}\nYour PIN is coming in another message.",
+  "msg.pin":"🔑 Your Secret Santa PIN: {p}",
+  "msg.dm.classic":"🎁 {t}\nHi {n}, you're buying for: {to}","msg.dm.pongo":"😈 {t}\nHi {n}, your victim is: {to}\nThe more useless, the better.",
+  "msg.dmConfirm":"RSVP here: {u}",
+  "ev.budget.classic":"Maximum budget: {b}","ev.budget.pongo":"Token price: {b}",
+  "chip.budget.classic":"💶 Max. {b}","chip.budget.pongo":"🪙 Token: {b}",
+  "part.invalid":"This link isn't valid or is incomplete.","part.expired":"This draw has expired.",
+  "part.hello":"Hi {n} 👋","part.ask.classic":"Enter your PIN to see who you're buying for.","part.ask.pongo":"Enter your PIN to meet your victim.",
+  "part.pinHint":"The organizer sent it to you in a separate message.","part.wrong":"Wrong PIN.","part.checking":"Opening…",
+  "btn.reveal":"Reveal","part.to.classic":"You're buying for","part.to.pongo":"Your victim is",
+  "tag.classic":"Think of something they'll genuinely love.","tag.pongo":"The more useless, the better. Bonus points if they have no idea where to put it.",
+  "sticker":"??!","btn.confirmWa":"RSVP on WhatsApp","btn.hide":"Hide",
+  "part.again":"You can open this link again whenever you like.","part.nostrQ":"On Nostr?","part.nostrLink":"See the event and RSVP there",
+  "part.footer":"Nothing is stored on any server: the information is encrypted inside your link.",
+  "part.confirmTxt":"I'll be at the Secret Santa \"{t}\". — {n}",
+  "ev.mine":"Your Secret Santa","ev.loginHint":"Sign in with your Nostr account to see your assignment and RSVP.",
+  "btn.ext":"Extension (NIP-07)","btn.connect":"Connect","ev.confirmed":"Going",
+  "ev.loading":"Loading event from Nostr…","ev.invalid":"Invalid event link, or no connection.",
+  "ev.notFound":"Event not found. It may have expired and been deleted.","ev.expired":"This event has expired.",
+  "ev.noRsvp":"Nobody has RSVP'd via Nostr yet.","ev.connecting":"Connecting…","ev.searching":"Looking for your private message…",
+  "ev.noAssign":"There's no assignment for this account in this draw.","ev.confirm":"RSVP",
+  "ev.confirmedOk":"You're in ✓","ev.rsvpNone":"No relay accepted the RSVP.",
+  "err.noExt":"No Nostr extension detected (Alby, nos2x…).","err.noNip44":"Your extension doesn't support NIP-44 encryption.","err.badBunker":"That bunker:// URL isn't valid.",
+  "theme":"Toggle theme"
+},
+ca: {
+  "app.name":"Amic invisible","org.title":"Fes el sorteig.","org.title2":"Guarda el secret.",
+  "org.sub":"Cada persona rep el seu enllaç privat. Ningú no veu el repartiment, ni tan sols tu. No es desa res a cap servidor.",
+  "mode.classic":"Clàssic","mode.classic.d":"Un regal de debò, amb pressupost.",
+  "mode.pongo":"Pongo","mode.pongo.d":"El més absurd i inútil possible. Preu simbòlic.",
+  "s.event":"Esdeveniment","f.title":"Nom de l'esdeveniment","ph.title.classic":"Nadal 2026","ph.title.pongo":"Pongo de Nadal 2026",
+  "f.date":"Data de l'intercanvi","f.budget.classic":"Pressupost màxim","f.budget.pongo":"Preu simbòlic",
+  "ph.budget.classic":"20 €","ph.budget.pongo":"3 €",
+  "f.orgPhone":"El teu mòbil (per confirmar l'assistència)","ph.optional":"Opcional","f.exp":"Caduca dies després de l'esdeveniment (màx. 60)",
+  "s.people":"Participants","btn.addPerson":"+ Afegeix persona",
+  "hint.people":"Cada persona rep un <b>PIN aleatori</b> que s'envia en un missatge a part de l'enllaç. Amb mòbil, podràs enviar-los tots dos directament per WhatsApp. Si afegeixes el seu <b>npub</b>, també rep l'assignació per missatge privat de Nostr (NIP-17).",
+  "ph.name":"Nom","ph.phone":"Mòbil","ph.npub":"npub (opcional)","remove":"Treu","mutual":"Mútua",
+  "s.excl":"Exclusions","optional":"(opcional)","btn.addEx":"+ Afegeix exclusió","hint.excl":"Ex.: parelles o persones que viuen juntes i que no s'han de tocar entre si.",
+  "nostr.only":"(només si algú té npub)","f.sign":"Signar com a organitzador amb",
+  "opt.ext":"Extensió del navegador (NIP-07)","opt.bunker":"Signant remot / bunker (NIP-46)","opt.temp":"Clau temporal (sense compte)",
+  "f.relays":"Relays (separats per comes)",
+  "hint.nostr":"Es publica un esdeveniment de calendari públic (NIP-52) amb el títol i la data, mai amb els noms. Tot porta caducitat NIP-40: els relays que la respecten l'esborren passada la data.",
+  "btn.draw":"Fes el sorteig","btn.redraw":"Repeteix el sorteig","s.results":"Enllaços per enviar",
+  "hint.results":"No veus a qui li toca qui. <b>No tanquis aquesta pàgina</b> fins que els hagis enviat tots: si la tanques, hauràs de repetir el sorteig.",
+  "panel.label":"Tauler de l'esdeveniment a Nostr (confirmacions):","panel.open":"obre","btn.copyLink":"Copia l'enllaç",
+  "tempkey":"Clau temporal de l'organitzador (desa-la només si vols modificar l'esdeveniment després):",
+  "err.min3":"Calen almenys 3 participants.","err.dupe":"Hi ha noms repetits. Afegeix una inicial per distingir-los.",
+  "err.phone":"El mòbil de {n} sembla incomplet.","err.lib":"No s'ha pogut carregar la llibreria de Nostr. Revisa la connexió.",
+  "err.npub":"L'npub de {n} no és vàlida.","err.dateNostr":"Per publicar a Nostr cal la data de l'intercanvi.",
+  "err.impossible":"Amb aquestes exclusions no hi ha cap sorteig possible. Treu-ne alguna.",
+  "st.connecting":"Connectant amb Nostr…","st.publishing":"Publicant l'esdeveniment…","st.links":"Generant enllaços…","st.sending":"Enviant per Nostr…",
+  "err.noRelay":"Cap relay no ha acceptat l'esdeveniment.","ok.draw":"Sorteig fet. Si el repeteixes, els enllaços i missatges anteriors queden obsolets.",
+  "err.nostrHint":"Pots canviar a «Clau temporal» o treure les npub.",
+  "nostr.sent":"Nostr: enviat ✓ ({n} relays)","nostr.none":"Nostr: cap relay no l'ha acceptat","nostr.error":"Nostr: error en enviar","nostr.pending":"Nostr: pendent…",
+  "res.pin":"PIN:","res.apart":"(envia'l a part)","btn.waLink":"1 · Enllaç","btn.waPin":"2 · PIN","btn.copyMsg":"Copia el missatge","btn.copyPin":"Copia el PIN","copied":"Copiat ✓",
+  "msg.link.classic":"🎁 {t}\nHola {n}, ja s'ha fet el sorteig de l'amic invisible.\nObre el teu enllaç per veure a qui li regales:\n{u}\nEl PIN te l'envio en un altre missatge.",
+  "msg.link.pongo":"😈 {t}\nHola {n}, ja tenim sorteig de l'amic invisible pongo.\nObre el teu enllaç per descobrir la teva víctima:\n{u}\nEl PIN t'arriba en un altre missatge.",
+  "msg.pin":"🔑 El teu PIN de l'amic invisible: {p}",
+  "msg.dm.classic":"🎁 {t}\nHola {n}, et toca regalar a: {to}","msg.dm.pongo":"😈 {t}\nHola {n}, la teva víctima és: {to}\nCom més inútil, millor.",
+  "msg.dmConfirm":"Confirma l'assistència aquí: {u}",
+  "ev.budget.classic":"Pressupost màxim: {b}","ev.budget.pongo":"Preu simbòlic: {b}",
+  "chip.budget.classic":"💶 Màx. {b}","chip.budget.pongo":"🪙 Simbòlic: {b}",
+  "part.invalid":"Aquest enllaç no és vàlid o està incomplet.","part.expired":"Aquest sorteig ha caducat.",
+  "part.hello":"Hola {n} 👋","part.ask.classic":"Introdueix el teu PIN per veure a qui li regales.","part.ask.pongo":"Introdueix el teu PIN per descobrir la teva víctima.",
+  "part.pinHint":"Te l'ha enviat l'organitzador en un missatge a part.","part.wrong":"PIN incorrecte.","part.checking":"Obrint…",
+  "btn.reveal":"Descobreix","part.to.classic":"Et toca regalar a","part.to.pongo":"La teva víctima és",
+  "tag.classic":"Pensa en alguna cosa que li faci il·lusió de debò.","tag.pongo":"Com més inútil, millor. Punts extra si no sap on posar-ho.",
+  "sticker":"¿¿??","btn.confirmWa":"Confirma l'assistència per WhatsApp","btn.hide":"Amaga",
+  "part.again":"Pots tornar a obrir aquest enllaç quan vulguis.","part.nostrQ":"Fas servir Nostr?","part.nostrLink":"Mira l'esdeveniment i confirma-hi",
+  "part.footer":"No es desa res a cap servidor: la informació va xifrada dins del teu enllaç.",
+  "part.confirmTxt":"Confirmo la meva assistència a l'amic invisible \"{t}\". — {n}",
+  "ev.mine":"El teu amic invisible","ev.loginHint":"Entra amb el teu compte de Nostr per veure la teva assignació i confirmar l'assistència.",
+  "btn.ext":"Extensió (NIP-07)","btn.connect":"Connecta","ev.confirmed":"Confirmats",
+  "ev.loading":"Carregant l'esdeveniment des de Nostr…","ev.invalid":"Enllaç d'esdeveniment no vàlid o sense connexió.",
+  "ev.notFound":"No es troba l'esdeveniment. Potser ha caducat i s'ha esborrat.","ev.expired":"Aquest esdeveniment ha caducat.",
+  "ev.noRsvp":"Encara no ha confirmat ningú per Nostr.","ev.connecting":"Connectant…","ev.searching":"Buscant el teu missatge privat…",
+  "ev.noAssign":"No hi ha cap assignació per a aquest compte en aquest sorteig.","ev.confirm":"Confirma l'assistència",
+  "ev.confirmedOk":"Assistència confirmada ✓","ev.rsvpNone":"Cap relay no ha acceptat la confirmació.",
+  "err.noExt":"No es detecta cap extensió de Nostr (Alby, nos2x…).","err.noNip44":"La teva extensió no admet xifratge NIP-44.","err.badBunker":"La URL bunker:// no és vàlida.",
+  "theme":"Canvia el tema"
+}};
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
+};
+const navLang = (navigator.language || "").toLowerCase().slice(0, 2);
+let lang = store.get("ai.lang") || (I18N[navLang] ? navLang : "en");
+let mode = "classic";
+let onLang = null;
+const t = (k, v = {}) => (I18N[lang][k] ?? I18N.es[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
+const tm = (k, v) => t(k + "." + mode, v);
+function applyI18n() {
+  document.documentElement.lang = lang;
+  $$("[data-i18n]").forEach(e => e.textContent = t(e.dataset.i18n));
+  $$("[data-i18n-html]").forEach(e => e.innerHTML = t(e.dataset.i18nHtml));
+  $$("[data-i18n-ph]").forEach(e => e.placeholder = t(e.dataset.i18nPh));
+  $$("[data-i18n-title]").forEach(e => e.title = t(e.dataset.i18nTitle));
+  $$(".seg button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+  $("#themeBtn").setAttribute("aria-label", t("theme"));
+  document.title = t("app.name");
+  if (onLang) onLang();
+}
+$$(".seg button").forEach(b => b.onclick = () => { lang = b.dataset.lang; store.set("ai.lang", lang); applyI18n(); });
+
+// ================= TEMA =================
+const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+function setTheme(th) {
+  document.documentElement.dataset.theme = th;
+  $("#themeBtn").innerHTML = th === "dark" ? SUN : MOON;
+}
+setTheme(store.get("ai.theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$("#themeBtn").onclick = () => { const th = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; store.set("ai.theme", th); setTheme(th); };
+
+// ================= MODO (clásico / pongo) =================
+const GIFT = `<svg viewBox="0 0 120 120" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="18" y="50" width="84" height="56" rx="8" fill="rgba(255,255,255,.18)"/>
+  <rect x="12" y="34" width="96" height="20" rx="6" fill="rgba(255,255,255,.28)"/>
+  <path d="M60 34v72"/><path d="M60 34c-10-20-34-22-34-8 0 9 18 8 34 8zM60 34c10-20 34-22 34-8 0 9-18 8-34 8z" fill="rgba(255,255,255,.22)"/></svg>`;
+function setMode(m) {
+  mode = m === "pongo" ? "pongo" : "classic";
+  document.documentElement.dataset.mode = mode;
+  $("#logo").textContent = mode === "pongo" ? "😈" : "🎁";
+  $("#front").innerHTML = GIFT + (mode === "pongo" ? `<span class="sticker">${esc(t("sticker"))}</span>` : "");
+  $$(".mode").forEach(b => { b.classList.toggle("on", b.dataset.mode === mode); b.setAttribute("aria-checked", b.dataset.mode === mode); });
+  if ($("#title")) $("#title").placeholder = tm("ph.title");
+  if ($("#budget")) { $("#budget").placeholder = tm("ph.budget"); $("#budgetLabel").textContent = tm("f.budget"); }
+}
+
+// ================= UTILIDADES =================
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64u = s => { s = s.replace(/-/g,"+").replace(/_/g,"/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+const strToB64u = s => b64u(enc.encode(s));
+const b64uToStr = s => dec.decode(unb64u(s));
+const digits = s => (s || "").replace(/\D/g, "");
+const waNumber = s => { const d = digits(s); return d.length === 9 ? "34" + d : d; };
+const randInt = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate = iso => iso ? new Date(iso + "T12:00:00").toLocaleDateString({ca:"ca-ES",es:"es-ES",en:"en-GB"}[lang], {day:"numeric", month:"long", year:"numeric"}) : "";
+
+async function deriveKey(pin, salt) {
+  const base = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:ITER, hash:"SHA-256"}, base,
+    {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+async function encryptFor(pin, obj) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(pin, salt);
+  const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, enc.encode(JSON.stringify(obj)));
+  return {s:b64u(salt), i:b64u(iv), c:b64u(ct)};
+}
+async function decryptWith(pin, p) {
+  const key = await deriveKey(pin, unb64u(p.s));
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:unb64u(p.i)}, key, unb64u(p.c));
+  return JSON.parse(dec.decode(pt));
+}
+
+// Confeti (respeta "reducir movimiento")
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cs = getComputedStyle(document.documentElement);
+  const cols = ["--a1","--a2","--hl"].map(v => cs.getPropertyValue(v).trim()).concat(["#ffffff"]);
+  const c = document.createElement("canvas"); c.className = "confetti"; document.body.appendChild(c);
+  const dpr = devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  c.width = W * dpr; c.height = H * dpr;
+  const x = c.getContext("2d"); x.scale(dpr, dpr);
+  const parts = Array.from({length: 150}, () => ({
+    x: W / 2, y: H * .42, vx: (Math.random() - .5) * 16, vy: -Math.random() * 15 - 4,
+    w: 5 + Math.random() * 7, h: 3 + Math.random() * 5, r: Math.random() * 6, vr: (Math.random() - .5) * .4,
+    c: cols[randInt(cols.length)] }));
+  const t0 = performance.now();
+  (function frame(now) {
+    const el = now - t0; x.clearRect(0, 0, W, H);
+    x.globalAlpha = Math.max(0, 1 - el / 2600);
+    parts.forEach(p => { p.vy += .42; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore(); });
+    el < 2600 ? requestAnimationFrame(frame) : c.remove();
+  })(t0);
+}
+
+// ---------- sorteo con exclusiones (backtracking aleatorio) ----------
+function drawPairs(n, forbidden) {
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = randInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const order = shuffle([...Array(n).keys()]);
+  const used = new Array(n).fill(false), res = new Array(n);
+  let steps = 0;
+  function bt(k) {
+    if (++steps > 200000) return false;
+    if (k === n) return true;
+    const giver = order[k];
+    for (const r of shuffle([...Array(n).keys()])) {
+      if (used[r] || r === giver || forbidden.has(giver + ">" + r)) continue;
+      used[r] = true; res[giver] = r;
+      if (bt(k + 1)) return true;
+      used[r] = false;
+    }
+    return false;
+  }
+  return bt(0) ? res : null;
+}
+
+// ================= NOSTR =================
+const NT_VER = "2.26.1";
+const LIB = `https://esm.sh/nostr-tools@${NT_VER}`, LIB46 = `https://esm.sh/nostr-tools@${NT_VER}/nip46`;
+const DEFAULT_RELAYS = ["wss://relay.damus.io", "wss://nos.lol", "wss://relay.primal.net"];
+const K_CAL = 31922, K_RSVP = 31925;
+let NT = null, pool = null;
+async function nt() { if (!NT) { NT = await import(LIB); pool = new NT.SimplePool(); } return NT; }
+const now = () => Math.floor(Date.now() / 1000);
+const uniq = a => [...new Set(a.filter(Boolean))];
+const tag = (ev, k) => (ev.tags.find(x => x[0] === k) || [])[1];
+const hasTag = (ev, k, v) => ev.tags.some(x => x[0] === k && x[1] === v);
+
+function parsePubkey(s) {
+  s = (s || "").trim();
+  if (/^[0-9a-f]{64}$/i.test(s)) return s.toLowerCase();
+  const d = NT.nip19.decode(s.replace(/^nostr:/, ""));
+  if (d.type === "npub") return d.data;
+  if (d.type === "nprofile") return d.data.pubkey;
+  throw new Error("npub");
+}
+async function makeSigner(m, bunkerUrl) {
+  const N = await nt();
+  if (m === "ext") {
+    const w = window.nostr;
+    if (!w) throw new Error(t("err.noExt"));
+    if (!w.nip44) throw new Error(t("err.noNip44"));
+    return { getPublicKey: () => w.getPublicKey(), signEvent: e => w.signEvent(e),
+      enc: (pk, x) => w.nip44.encrypt(pk, x), dec: (pk, c) => w.nip44.decrypt(pk, c) };
+  }
+  if (m === "bunker") {
+    const { BunkerSigner, parseBunkerInput } = await import(LIB46);
+    const bp = await parseBunkerInput((bunkerUrl || "").trim());
+    if (!bp) throw new Error(t("err.badBunker"));
+    const s = BunkerSigner.fromBunker(N.generateSecretKey(), bp, { pool, onauth: u => window.open(u, "_blank") });
+    await s.connect();
+    return { getPublicKey: () => s.getPublicKey(), signEvent: e => s.signEvent(e),
+      enc: (pk, x) => s.nip44Encrypt(pk, x), dec: (pk, c) => s.nip44Decrypt(pk, c) };
+  }
+  const sk = N.generateSecretKey();
+  return { sk, getPublicKey: async () => N.getPublicKey(sk), signEvent: async e => N.finalizeEvent(e, sk),
+    enc: async (pk, x) => N.nip44.encrypt(x, N.nip44.getConversationKey(sk, pk)),
+    dec: async (pk, c) => N.nip44.decrypt(c, N.nip44.getConversationKey(sk, pk)) };
+}
+// NIP-17 / NIP-59: rumor (14) → seal (13, firmado) → gift wrap (1059, clave efímera)
+const pastTs = () => now() - randInt(2 * 86400);
+async function giftWrap(signer, senderPk, recipientPk, content, extraTags, expSec) {
+  const N = NT;
+  const rumor = { kind: 14, created_at: now(), content, pubkey: senderPk, tags: [["p", recipientPk], ...extraTags] };
+  rumor.id = N.getEventHash(rumor);
+  const seal = await signer.signEvent({ kind: 13, created_at: pastTs(), tags: [], content: await signer.enc(recipientPk, JSON.stringify(rumor)) });
+  const wsk = N.generateSecretKey();
+  return N.finalizeEvent({ kind: 1059, created_at: pastTs(), tags: [["p", recipientPk], ["expiration", String(expSec)]],
+    content: N.nip44.encrypt(JSON.stringify(seal), N.nip44.getConversationKey(wsk, recipientPk)) }, wsk);
+}
+async function unwrap(signer, wrap) {
+  const seal = JSON.parse(await signer.dec(wrap.pubkey, wrap.content));
+  if (seal.kind !== 13 || !NT.verifyEvent(seal)) throw new Error("seal");
+  const rumor = JSON.parse(await signer.dec(seal.pubkey, seal.content));
+  if (rumor.pubkey !== seal.pubkey) throw new Error("sender");
+  return rumor;
+}
+async function dmRelays(pk, relays) {
+  const evs = await pool.querySync(relays, { kinds: [10050], authors: [pk] }, { maxWait: 3000 });
+  const ev = evs.sort((a, b) => b.created_at - a.created_at)[0];
+  return ev ? uniq(ev.tags.filter(x => x[0] === "relay").map(x => x[1])) : [];
+}
+async function publish(relays, ev) {
+  const r = await Promise.allSettled(pool.publish(relays, ev));
+  return r.filter(x => x.status === "fulfilled").length;
+}
+function relayList() {
+  const r = $("#relays").value.split(/[\s,]+/).map(s => s.trim()).filter(s => /^wss?:\/\//.test(s));
+  return r.length ? uniq(r) : DEFAULT_RELAYS;
+}
+
+// ================= MODO ORGANIZADOR =================
+let last = null; // último sorteo (para re-pintar al cambiar idioma)
+function personRow() {
+  const d = document.createElement("div");
+  d.className = "row p";
+  d.innerHTML = `<input class="pn" data-i18n-ph="ph.name"><input class="pp" type="tel" data-i18n-ph="ph.phone">
+    <input class="pk" data-i18n-ph="ph.npub" autocapitalize="off" spellcheck="false"><button class="x" data-i18n-title="remove">✕</button>`;
+  d.querySelector("button").onclick = () => { d.remove(); refreshExSelects(); };
+  d.querySelector(".pn").addEventListener("input", refreshExSelects);
+  $("#people").appendChild(d); applyI18n();
+}
+const names = () => $$("#people .pn").map(i => i.value.trim());
+function exRow() {
+  const d = document.createElement("div");
+  d.className = "row ex";
+  d.innerHTML = `<select class="ea"></select><select class="eb"></select>
+    <label class="chk"><input type="checkbox" class="em" checked> <span data-i18n="mutual"></span></label>
+    <button class="x" data-i18n-title="remove">✕</button>`;
+  d.querySelector("button").onclick = () => d.remove();
+  $("#excl").appendChild(d); refreshExSelects(); applyI18n();
+}
+function refreshExSelects() {
+  const list = names().filter(Boolean);
+  $$("#excl select").forEach(sel => {
+    const cur = sel.value;
+    sel.innerHTML = `<option value="">—</option>` + list.map(n => `<option>${esc(n)}</option>`).join("");
+    if (list.includes(cur)) sel.value = cur;
+  });
+}
+let drawMsg = null;
+function showDrawMsg(key, type = "err", vars = {}, extra = "") {
+  drawMsg = key ? {key, type, vars, extra} : null;
+  $("#drawMsg").innerHTML = key ? `<div class="msg ${type}">${esc(t(key, vars) + extra)}</div>` : "";
+}
+
+async function doDraw() {
+  showDrawMsg("");
+  const rows = $$("#people .row").map(r => ({
+    name: r.querySelector(".pn").value.trim(), phone: r.querySelector(".pp").value.trim(), npub: r.querySelector(".pk").value.trim()
+  })).filter(p => p.name);
+  if (rows.length < 3) return showDrawMsg("err.min3");
+  const lower = rows.map(p => p.name.toLowerCase());
+  if (new Set(lower).size !== lower.length) return showDrawMsg("err.dupe");
+  for (const p of rows) if (p.phone && digits(p.phone).length < 9) return showDrawMsg("err.phone", "err", {n: p.name});
+  const useNostr = rows.some(p => p.npub);
+  if (useNostr) {
+    try { await nt(); } catch { return showDrawMsg("err.lib"); }
+    for (const p of rows) if (p.npub) { try { p.pk = parsePubkey(p.npub); } catch { return showDrawMsg("err.npub", "err", {n: p.name}); } }
+    if (!$("#date").value) return showDrawMsg("err.dateNostr");
+  }
+
+  const idx = Object.fromEntries(rows.map((p, i) => [p.name, i]));
+  const forbidden = new Set();
+  $$("#excl .row").forEach(r => {
+    const a = r.querySelector(".ea").value, b = r.querySelector(".eb").value;
+    if (!a || !b || a === b || !(a in idx) || !(b in idx)) return;
+    forbidden.add(idx[a] + ">" + idx[b]);
+    if (r.querySelector(".em").checked) forbidden.add(idx[b] + ">" + idx[a]);
+  });
+  const res = drawPairs(rows.length, forbidden);
+  if (!res) return showDrawMsg("err.impossible");
+
+  const title = $("#title").value.trim() || t("app.name");
+  const date = $("#date").value;
+  const budget = $("#budget").value.trim();
+  const orgPhone = waNumber($("#orgPhone").value);
+  const days = Math.min(60, Math.max(1, parseInt($("#expDays").value, 10) || 60));
+  const exp = (date ? new Date(date + "T23:59:59") : new Date()).getTime() + days * 86400000;
+  const expSec = Math.floor(exp / 1000);
+  const btn = $("#draw"); btn.disabled = true;
+  const base = location.href.split("#")[0];
+  let nostr = null;
+  try {
+    if (useNostr) {
+      btn.textContent = t("st.connecting");
+      const relays = relayList();
+      const signer = await makeSigner($("#signMode").value, $("#bunker").value);
+      const orgPk = await signer.getPublicKey();
+      const d = b64u(crypto.getRandomValues(new Uint8Array(9)));
+      btn.textContent = t("st.publishing");
+      const ev = await signer.signEvent({ kind: K_CAL, created_at: now(), content: budget ? tm("ev.budget", {b: budget}) : "",
+        tags: [["d", d], ["title", title], ["start", date], ["t", "amigoinvisible"], ["t", mode], ["expiration", String(expSec)]] });
+      if (!(await publish(relays, ev))) throw new Error(t("err.noRelay"));
+      const coord = `${K_CAL}:${orgPk}:${d}`;
+      const naddr = NT.nip19.naddrEncode({ kind: K_CAL, pubkey: orgPk, identifier: d, relays: relays.slice(0, 3) });
+      nostr = { signer, orgPk, relays, coord, naddr, panel: base + "#n=" + naddr };
+    }
+    btn.textContent = t("st.links");
+    const out = [];
+    for (let i = 0; i < rows.length; i++) {
+      const p = rows[i];
+      const pin = String(randInt(10000)).padStart(4, "0");
+      const secret = await encryptFor(pin, {r: rows[res[i]].name, d: date, b: budget, o: orgPhone, e: exp, n: nostr ? nostr.naddr : ""});
+      const payload = {v:1, g:p.name, t:title, e:exp, m:mode, l:lang, ...secret};
+      out.push({...p, pin, to: rows[res[i]].name, url: base + "#" + strToB64u(JSON.stringify(payload))});
+    }
+    last = {out, title, nostr};
+    renderResults();
+
+    if (nostr) {
+      btn.textContent = t("st.sending");
+      for (const p of out.filter(x => x.pk)) {
+        try {
+          const text = tm("msg.dm", {t: title, n: p.name, to: p.to}) + `\n📅 ${fmtDate(date)}` +
+            (budget ? `\n${tm("chip.budget", {b: budget})}` : "") + `\n\n${t("msg.dmConfirm", {u: nostr.panel})}`;
+          const wrap = await giftWrap(nostr.signer, nostr.orgPk, p.pk, text, [["subject", title], ["a", nostr.coord], ["amigo", p.to]], expSec);
+          const n = await publish(uniq([...(await dmRelays(p.pk, nostr.relays)), ...nostr.relays]), wrap);
+          p.st = n ? {k: "nostr.sent", n, ok: true} : {k: "nostr.none", ok: false};
+        } catch (e) { console.error(e); p.st = {k: "nostr.error", ok: false}; }
+        renderResults();
+      }
+    }
+    showDrawMsg("ok.draw", "ok");
+    btn.dataset.i18n = "btn.redraw";
+  } catch (e) {
+    console.error(e);
+    showDrawMsg("", "err"); $("#drawMsg").innerHTML = `<div class="msg err">Nostr: ${esc(e.message || e)} ${esc(t("err.nostrHint"))}</div>`;
+  } finally {
+    btn.disabled = false; btn.textContent = t(btn.dataset.i18n);
+  }
+}
+
+const messageFor = (p, title) => tm("msg.link", {t: title, n: p.name, u: p.url});
+async function copy(text, b) {
+  try { await navigator.clipboard.writeText(text); } catch {
+    const x = document.createElement("textarea"); x.value = text; document.body.appendChild(x); x.select(); document.execCommand("copy"); x.remove();
+  }
+  const o = b.textContent; b.textContent = t("copied"); setTimeout(() => b.textContent = o, 1500);
+}
+function renderResults() {
+  if (!last) return;
+  const {out, title, nostr} = last;
+  const tb = $("#resBody"); tb.innerHTML = "";
+  $("#panelBox").classList.toggle("hidden", !nostr);
+  $("#tempKeyBox").classList.toggle("hidden", !(nostr && nostr.signer.sk));
+  if (nostr) {
+    $("#panelLink").href = nostr.panel;
+    $("#copyPanel").onclick = e => copy(nostr.panel, e.target);
+    if (nostr.signer.sk) $("#tempKey").textContent = NT.nip19.nsecEncode(nostr.signer.sk);
+  }
+  out.forEach(p => {
+    const tr = document.createElement("tr");
+    const num = p.phone ? waNumber(p.phone) : "";
+    const wa = num ? `https://wa.me/${num}?text=${encodeURIComponent(messageFor(p, title))}` : "";
+    const waPin = num ? `https://wa.me/${num}?text=${encodeURIComponent(t("msg.pin", {p: p.pin}))}` : "";
+    const st = p.pk ? (p.st ? `<div class="st ${p.st.ok ? "ok" : "err"}">${esc(t(p.st.k, {n: p.st.n}))}</div>` : `<div class="st">${esc(t("nostr.pending"))}</div>`) : "";
+    tr.innerHTML = `<td><b>${esc(p.name)}</b>${p.pk ? '<span class="tag">Nostr</span>' : ""}<br>
+      <span class="meta">${t("res.pin")} <span class="pin">${p.pin}</span> ${esc(t("res.apart"))}</span>${st}</td>
+      <td><div class="tc">
+        ${wa ? `<a href="${wa}" target="_blank" rel="noopener"><button class="btn small primary">${esc(t("btn.waLink"))}</button></a>
+                <a href="${waPin}" target="_blank" rel="noopener"><button class="btn small primary">${esc(t("btn.waPin"))}</button></a>` : ""}
+        <button class="btn small cm">${esc(t("btn.copyMsg"))}</button>
+        <button class="btn small cp">${esc(t("btn.copyPin"))}</button>
+      </div></td>`;
+    tr.querySelector(".cm").onclick = e => copy(messageFor(p, title), e.target);
+    tr.querySelector(".cp").onclick = e => copy(p.pin, e.target);
+    tb.appendChild(tr);
+  });
+  $("#results").classList.remove("hidden");
+}
+
+function initOrg() {
+  $("#org").classList.remove("hidden");
+  for (let i = 0; i < 4; i++) personRow();
+  $("#addPerson").onclick = personRow;
+  $("#addEx").onclick = exRow;
+  $("#draw").onclick = async () => { const first = !last; await doDraw(); if (first && last) $("#results").scrollIntoView({behavior:"smooth"}); };
+  $("#relays").value = DEFAULT_RELAYS.join(", ");
+  $("#signMode").onchange = () => $("#bunkerBox").classList.toggle("hidden", $("#signMode").value !== "bunker");
+  $$(".mode").forEach(b => b.onclick = () => { setMode(b.dataset.mode); store.set("ai.mode", mode); });
+  setMode(store.get("ai.mode") || "classic");
+  onLang = () => { setMode(mode); renderResults(); if (drawMsg) showDrawMsg(drawMsg.key, drawMsg.type, drawMsg.vars); };
+}
+
+// ================= MODO PARTICIPANTE =================
+function initPart(hash) {
+  $("#part").classList.remove("hidden");
+  let p, s = null;
+  try { p = JSON.parse(b64uToStr(hash)); if (p.v !== 1) throw 0; }
+  catch { $("#pHello").textContent = t("part.invalid"); $("#pLock").classList.add("hidden"); $("#stage").classList.add("hidden"); return; }
+  setMode(p.m);
+  if (!store.get("ai.lang") && p.l && I18N[p.l]) { lang = p.l; }
+  const expired = Date.now() > p.e;
+
+  const paint = () => {
+    $("#pTitle").textContent = p.t;
+    if (expired) { $("#pHello").textContent = t("part.expired"); $("#pLock").classList.add("hidden"); $("#stage").classList.add("hidden"); return; }
+    $("#pHello").textContent = t("part.hello", {n: p.g});
+    $("#pToLabel").textContent = tm("part.to");
+    $("#pTagline").textContent = tm("tag");
+    $("#unlock").textContent = t("btn.reveal");
+    if (s) {
+      $("#pInfo").innerHTML = [s.d && `<span class="chip">📅 ${esc(fmtDate(s.d))}</span>`, s.b && `<span class="chip">${esc(tm("chip.budget", {b: s.b}))}</span>`].filter(Boolean).join("");
+      if (s.o) $("#confirm").href = `https://wa.me/${s.o}?text=${encodeURIComponent(t("part.confirmTxt", {t: p.t, n: p.g}))}`;
+    }
+    $("#pAsk").textContent = s ? "" : tm("part.ask");
+  };
+  onLang = paint;
+
+  const unlock = async () => {
+    const pin = digits($("#pin").value);
+    $("#pMsg").innerHTML = "";
+    if (pin.length < 4) return;
+    const b = $("#unlock"); b.disabled = true; b.textContent = t("part.checking");
+    try {
+      s = await decryptWith(pin, p);
+      $("#pTo").textContent = s.r;
+      $("#confirm").classList.toggle("hidden", !s.o);
+      if (s.n) { $("#pNostrLink").href = location.href.split("#")[0] + "#n=" + s.n; $("#pNostr").classList.remove("hidden"); }
+      paint();
+      $("#pLock").classList.add("hidden");
+      $("#part .reveal").classList.add("flipped");
+      setTimeout(() => { $("#pShow").classList.remove("hidden"); confetti(); }, 650);
+    } catch {
+      $("#pMsg").innerHTML = `<div class="msg err">${esc(t("part.wrong"))}</div>`;
+      $("#pin").classList.remove("shake"); void $("#pin").offsetWidth; $("#pin").classList.add("shake");
+    }
+    b.disabled = false; b.textContent = t("btn.reveal");
+  };
+  $("#unlock").onclick = unlock;
+  $("#pin").addEventListener("keydown", e => { if (e.key === "Enter") unlock(); });
+  $("#hide").onclick = () => {
+    s = null; $("#part .reveal").classList.remove("flipped");
+    $("#pShow").classList.add("hidden"); $("#pLock").classList.remove("hidden"); $("#pin").value = ""; paint();
+  };
+}
+
+// ================= EVENTO NOSTR (panel + asignación + RSVP) =================
+async function initEvent(naddr) {
+  $("#ev").classList.remove("hidden");
+  const info = $("#evInfo");
+  let infoKey = "ev.loading", ev = null, a, relays;
+  const paintInfo = () => {
+    if (ev) { $("#evTitle").textContent = tag(ev, "title") || t("app.name");
+      info.textContent = ["📅 " + fmtDate(tag(ev, "start")), ev.content].filter(Boolean).join("  ·  "); }
+    else info.textContent = t(infoKey);
+  };
+  onLang = () => { paintInfo(); if (window.__rsvps) window.__rsvps(); };
+  paintInfo();
+  try {
+    await nt();
+    a = NT.nip19.decode(naddr);
+    if (a.type !== "naddr" || a.data.kind !== K_CAL) throw 0;
+  } catch { infoKey = "ev.invalid"; return paintInfo(); }
+  const { pubkey: orgPk, identifier: d } = a.data;
+  const coord = `${K_CAL}:${orgPk}:${d}`;
+  relays = uniq([...(a.data.relays || []), ...DEFAULT_RELAYS]);
+  const evs = await pool.querySync(relays, { kinds: [K_CAL], authors: [orgPk], "#d": [d] }, { maxWait: 4000 });
+  const found = evs.sort((x, y) => y.created_at - x.created_at)[0];
+  if (!found) { infoKey = "ev.notFound"; return paintInfo(); }
+  const exp = parseInt(tag(found, "expiration") || "0", 10);
+  if (exp && now() > exp) { infoKey = "ev.expired"; return paintInfo(); }
+  ev = found;
+  setMode(hasTag(ev, "t", "pongo") ? "pongo" : "classic");
+  paintInfo();
+  $("#evMine").classList.remove("hidden");
+
+  let rs = null, names = {};
+  const paintRsvps = () => {
+    if (!rs) return;
+    $("#evRsvpCard").classList.remove("hidden");
+    $("#evCount").textContent = `(${rs.length})`;
+    $("#evRsvps").innerHTML = rs.length ? rs.map(r => `<li>✅ ${esc(names[r.pubkey] || NT.nip19.npubEncode(r.pubkey).slice(0, 18) + "…")}</li>`).join("")
+      : `<li class="meta">${esc(t("ev.noRsvp"))}</li>`;
+  };
+  window.__rsvps = paintRsvps;
+  const loadRsvps = async () => {
+    const all = await pool.querySync(relays, { kinds: [K_RSVP], "#a": [coord] }, { maxWait: 4000 });
+    const lastBy = {};
+    all.forEach(r => { if (!lastBy[r.pubkey] || lastBy[r.pubkey].created_at < r.created_at) lastBy[r.pubkey] = r; });
+    rs = Object.values(lastBy).filter(r => tag(r, "status") === "accepted");
+    const pks = rs.map(r => r.pubkey);
+    if (pks.length) (await pool.querySync(relays, { kinds: [0], authors: pks }, { maxWait: 3000 }))
+      .forEach(m => { try { const j = JSON.parse(m.content); names[m.pubkey] = j.display_name || j.name; } catch {} });
+    paintRsvps();
+  };
+  loadRsvps();
+
+  const res = $("#evResult");
+  const login = async m => {
+    res.innerHTML = `<p class="meta">${esc(t("ev.connecting"))}</p>`;
+    try {
+      const signer = await makeSigner(m, $("#evBunker").value);
+      const me = await signer.getPublicKey();
+      res.innerHTML = `<p class="meta">${esc(t("ev.searching"))}</p>`;
+      const rel = uniq([...(await dmRelays(me, relays)), ...relays]);
+      const wraps = await pool.querySync(rel, { kinds: [1059], "#p": [me], since: ev.created_at - 3 * 86400, until: ev.created_at + 3600 }, { maxWait: 5000 });
+      let mine = null;
+      for (const w of wraps) {
+        try { const r = await unwrap(signer, w); if (r.kind === 14 && r.pubkey === orgPk && tag(r, "a") === coord) { mine = r; break; } } catch {}
+      }
+      $("#evLogin").classList.add("hidden");
+      if (!mine) { res.innerHTML = `<p class="meta">${esc(t("ev.noAssign"))}</p>`; return; }
+      res.innerHTML = `<p class="to-label">${esc(tm("part.to"))}</p><div class="big gtext">${esc(tag(mine, "amigo") || "")}</div>
+        <p class="tagline" style="margin:0 auto">${esc(tm("tag"))}</p>
+        <div class="actions" style="justify-content:center"><button class="btn primary" id="rsvpBtn">${esc(t("ev.confirm"))}</button></div><div id="rsvpMsg"></div>`;
+      confetti();
+      $("#rsvpBtn").onclick = async () => {
+        $("#rsvpBtn").disabled = true;
+        try {
+          const r = await signer.signEvent({ kind: K_RSVP, created_at: now(), content: "",
+            tags: [["a", coord], ["d", coord], ["status", "accepted"], ["p", orgPk], ["expiration", String(exp || now() + 60 * 86400)]] });
+          const n = await publish(relays, r);
+          $("#rsvpMsg").innerHTML = `<div class="msg ${n ? "ok" : "err"}">${esc(t(n ? "ev.confirmedOk" : "ev.rsvpNone"))}</div>`;
+          loadRsvps();
+        } catch (e) { $("#rsvpMsg").innerHTML = `<div class="msg err">${esc(e.message || e)}</div>`; }
+        $("#rsvpBtn").disabled = false;
+      };
+    } catch (e) { res.innerHTML = `<div class="msg err">${esc(e.message || e)}</div>`; }
+  };
+  $("#evExt").onclick = () => login("ext");
+  $("#evBunkerBtn").onclick = () => $("#evBunkerBox").classList.toggle("hidden");
+  $("#evBunkerGo").onclick = () => login("bunker");
+}
+
+// ================= ARRANQUE =================
+const h = location.hash.slice(1);
+if (h.startsWith("n=")) initEvent(h.slice(2));
+else if (h) initPart(h);
+else initOrg();
+applyI18n();
+</script>
+</body>
+</html>
