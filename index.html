@@ -63,6 +63,7 @@
   input::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
   input:focus,select:focus{outline:none;border-color:var(--a1);box-shadow:0 0 0 4px var(--soft)}
   .grid{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+  .money{display:grid;grid-template-columns:1fr 110px;gap:8px}
   .row{display:grid;gap:8px;align-items:center;margin-bottom:8px}
   .row.p{grid-template-columns:1fr 1fr 1.4fr 46px}
   .row.ex{grid-template-columns:1fr 1fr auto 46px}
@@ -183,7 +184,7 @@
     <div class="grid">
       <div><label for="title" data-i18n="f.title"></label><input id="title"></div>
       <div><label for="date" data-i18n="f.date"></label><input id="date" type="date"></div>
-      <div><label for="budget" id="budgetLabel"></label><input id="budget"></div>
+      <div><label for="budget" id="budgetLabel"></label><div class="money"><input id="budget" type="number" min="0" step="0.5" inputmode="decimal"><select id="currency" aria-label="Currency"><option value="EUR">€ EUR</option><option value="USD">$ USD</option><option value="GBP">£ GBP</option></select></div></div>
       <div><label for="orgPhone" data-i18n="f.orgPhone"></label><input id="orgPhone" type="tel" data-i18n-ph="ph.optional"></div>
       <div><label for="expDays" data-i18n="f.exp"></label><input id="expDays" type="number" min="1" max="60" value="60"></div>
     </div>
@@ -312,7 +313,7 @@ es: {
   "mode.pongo":"Pongo","mode.pongo.d":"Lo más absurdo e inútil posible. Precio simbólico.",
   "s.event":"Evento","f.title":"Nombre del evento","ph.title.classic":"Navidad 2026","ph.title.pongo":"Pongo navideño 2026",
   "f.date":"Fecha del intercambio","f.budget.classic":"Presupuesto máximo","f.budget.pongo":"Precio simbólico",
-  "ph.budget.classic":"20 €","ph.budget.pongo":"3 €",
+  "ph.budget.classic":"20","ph.budget.pongo":"3",
   "f.orgPhone":"Tu móvil (para confirmar asistencia)","ph.optional":"Opcional","f.exp":"Caduca días después del evento (máx. 60)",
   "s.people":"Participantes","btn.addPerson":"+ Añadir persona",
   "hint.people":"Cada persona recibe un <b>PIN aleatorio</b> que se envía en un mensaje aparte del enlace. Con móvil, podrás enviar ambos directamente por WhatsApp. Si añades su <b>npub</b>, además recibe la asignación por mensaje privado de Nostr (NIP-17).",
@@ -341,7 +342,7 @@ es: {
   "msg.dm.classic":"🎁 {t}\nHola {n}, te toca regalar a: {to}","msg.dm.pongo":"😈 {t}\nHola {n}, tu víctima es: {to}\nCuanto más inútil, mejor.",
   "msg.dmConfirm":"Confirma asistencia aquí: {u}",
   "ev.budget.classic":"Presupuesto máximo: {b}","ev.budget.pongo":"Precio simbólico: {b}",
-  "chip.budget.classic":"💶 Máx. {b}","chip.budget.pongo":"🪙 Simbólico: {b}",
+  "chip.budget.classic":"💰 Máx. {b}","chip.budget.pongo":"🪙 Simbólico: {b}",
   "part.invalid":"Este enlace no es válido o está incompleto.","part.expired":"Este sorteo ha caducado.",
   "part.hello":"Hola {n} 👋","part.ask.classic":"Introduce tu PIN para ver a quién le regalas.","part.ask.pongo":"Introduce tu PIN para descubrir a tu víctima.",
   "part.pinHint":"Te lo ha enviado el organizador en un mensaje aparte.","part.wrong":"PIN incorrecto.","part.checking":"Abriendo…",
@@ -368,7 +369,7 @@ en: {
   "mode.pongo":"Pongo","mode.pongo.d":"The most absurd, useless thing possible. Token price.",
   "s.event":"Event","f.title":"Event name","ph.title.classic":"Christmas 2026","ph.title.pongo":"Pongo Christmas 2026",
   "f.date":"Exchange date","f.budget.classic":"Maximum budget","f.budget.pongo":"Token price",
-  "ph.budget.classic":"€20","ph.budget.pongo":"€3",
+  "ph.budget.classic":"20","ph.budget.pongo":"3",
   "f.orgPhone":"Your phone (for RSVPs)","ph.optional":"Optional","f.exp":"Expires days after the event (max. 60)",
   "s.people":"Participants","btn.addPerson":"+ Add person",
   "hint.people":"Everyone gets a <b>random PIN</b>, sent in a separate message from the link. With a phone number you can send both straight to WhatsApp. If you add their <b>npub</b>, they also get the assignment as a private Nostr message (NIP-17).",
@@ -397,7 +398,7 @@ en: {
   "msg.dm.classic":"🎁 {t}\nHi {n}, you're buying for: {to}","msg.dm.pongo":"😈 {t}\nHi {n}, your victim is: {to}\nThe more useless, the better.",
   "msg.dmConfirm":"RSVP here: {u}",
   "ev.budget.classic":"Maximum budget: {b}","ev.budget.pongo":"Token price: {b}",
-  "chip.budget.classic":"💶 Max. {b}","chip.budget.pongo":"🪙 Token: {b}",
+  "chip.budget.classic":"💰 Max. {b}","chip.budget.pongo":"🪙 Token: {b}",
   "part.invalid":"This link isn't valid or is incomplete.","part.expired":"This draw has expired.",
   "part.hello":"Hi {n} 👋","part.ask.classic":"Enter your PIN to see who you're buying for.","part.ask.pongo":"Enter your PIN to meet your victim.",
   "part.pinHint":"The organizer sent it to you in a separate message.","part.wrong":"Wrong PIN.","part.checking":"Opening…",
@@ -424,7 +425,7 @@ ca: {
   "mode.pongo":"Pongo","mode.pongo.d":"El més absurd i inútil possible. Preu simbòlic.",
   "s.event":"Esdeveniment","f.title":"Nom de l'esdeveniment","ph.title.classic":"Nadal 2026","ph.title.pongo":"Pongo de Nadal 2026",
   "f.date":"Data de l'intercanvi","f.budget.classic":"Pressupost màxim","f.budget.pongo":"Preu simbòlic",
-  "ph.budget.classic":"20 €","ph.budget.pongo":"3 €",
+  "ph.budget.classic":"20","ph.budget.pongo":"3",
   "f.orgPhone":"El teu mòbil (per confirmar l'assistència)","ph.optional":"Opcional","f.exp":"Caduca dies després de l'esdeveniment (màx. 60)",
   "s.people":"Participants","btn.addPerson":"+ Afegeix persona",
   "hint.people":"Cada persona rep un <b>PIN aleatori</b> que s'envia en un missatge a part de l'enllaç. Amb mòbil, podràs enviar-los tots dos directament per WhatsApp. Si afegeixes el seu <b>npub</b>, també rep l'assignació per missatge privat de Nostr (NIP-17).",
@@ -453,7 +454,7 @@ ca: {
   "msg.dm.classic":"🎁 {t}\nHola {n}, et toca regalar a: {to}","msg.dm.pongo":"😈 {t}\nHola {n}, la teva víctima és: {to}\nCom més inútil, millor.",
   "msg.dmConfirm":"Confirma l'assistència aquí: {u}",
   "ev.budget.classic":"Pressupost màxim: {b}","ev.budget.pongo":"Preu simbòlic: {b}",
-  "chip.budget.classic":"💶 Màx. {b}","chip.budget.pongo":"🪙 Simbòlic: {b}",
+  "chip.budget.classic":"💰 Màx. {b}","chip.budget.pongo":"🪙 Simbòlic: {b}",
   "part.invalid":"Aquest enllaç no és vàlid o està incomplet.","part.expired":"Aquest sorteig ha caducat.",
   "part.hello":"Hola {n} 👋","part.ask.classic":"Introdueix el teu PIN per veure a qui li regales.","part.ask.pongo":"Introdueix el teu PIN per descobrir la teva víctima.",
   "part.pinHint":"Te l'ha enviat l'organitzador en un missatge a part.","part.wrong":"PIN incorrecte.","part.checking":"Obrint…",
@@ -530,7 +531,15 @@ const digits = s => (s || "").replace(/\D/g, "");
 const waNumber = s => { const d = digits(s); return d.length === 9 ? "34" + d : d; };
 const randInt = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmtDate = iso => iso ? new Date(iso + "T12:00:00").toLocaleDateString({ca:"ca-ES",es:"es-ES",en:"en-GB"}[lang], {day:"numeric", month:"long", year:"numeric"}) : "";
+const LOCALE = () => ({ca:"ca-ES",es:"es-ES",en:"en-GB"}[lang]);
+// Importe + moneda → texto localizado (p. ej. "20 €", "€20", "$20"); compatible con enlaces antiguos sin moneda
+const fmtMoney = (amount, cur) => {
+  if (!amount) return "";
+  if (!cur || isNaN(+amount)) return String(amount);
+  try { return new Intl.NumberFormat(LOCALE(), {style:"currency", currency:cur, currencyDisplay:"narrowSymbol", minimumFractionDigits: +amount % 1 ? 2 : 0}).format(+amount); }
+  catch { return `${amount} ${cur}`; }
+};
+const fmtDate = iso => iso ? new Date(iso + "T12:00:00").toLocaleDateString(LOCALE(), {day:"numeric", month:"long", year:"numeric"}) : "";
 
 async function deriveKey(pin, salt) {
   const base = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveKey"]);
@@ -733,7 +742,9 @@ async function doDraw() {
 
   const title = $("#title").value.trim() || t("app.name");
   const date = $("#date").value;
-  const budget = $("#budget").value.trim();
+  const budget = $("#budget").value.trim(), cur = $("#currency").value;
+  const money = fmtMoney(budget, cur);
+  store.set("ai.cur", cur);
   const orgPhone = waNumber($("#orgPhone").value);
   const days = Math.min(60, Math.max(1, parseInt($("#expDays").value, 10) || 60));
   const exp = (date ? new Date(date + "T23:59:59") : new Date()).getTime() + days * 86400000;
@@ -749,7 +760,7 @@ async function doDraw() {
       const orgPk = await signer.getPublicKey();
       const d = b64u(crypto.getRandomValues(new Uint8Array(9)));
       btn.textContent = t("st.publishing");
-      const ev = await signer.signEvent({ kind: K_CAL, created_at: now(), content: budget ? tm("ev.budget", {b: budget}) : "",
+      const ev = await signer.signEvent({ kind: K_CAL, created_at: now(), content: money ? tm("ev.budget", {b: money}) : "",
         tags: [["d", d], ["title", title], ["start", date], ["t", "amigoinvisible"], ["t", mode], ["expiration", String(expSec)]] });
       if (!(await publish(relays, ev))) throw new Error(t("err.noRelay"));
       const coord = `${K_CAL}:${orgPk}:${d}`;
@@ -761,7 +772,7 @@ async function doDraw() {
     for (let i = 0; i < rows.length; i++) {
       const p = rows[i];
       const pin = String(randInt(10000)).padStart(4, "0");
-      const secret = await encryptFor(pin, {r: rows[res[i]].name, d: date, b: budget, o: orgPhone, e: exp, n: nostr ? nostr.naddr : ""});
+      const secret = await encryptFor(pin, {r: rows[res[i]].name, d: date, b: budget, c: cur, o: orgPhone, e: exp, n: nostr ? nostr.naddr : ""});
       const payload = {v:1, g:p.name, t:title, e:exp, m:mode, l:lang, ...secret};
       out.push({...p, pin, to: rows[res[i]].name, url: base + "#" + strToB64u(JSON.stringify(payload))});
     }
@@ -773,7 +784,7 @@ async function doDraw() {
       for (const p of out.filter(x => x.pk)) {
         try {
           const text = tm("msg.dm", {t: title, n: p.name, to: p.to}) + `\n📅 ${fmtDate(date)}` +
-            (budget ? `\n${tm("chip.budget", {b: budget})}` : "") + `\n\n${t("msg.dmConfirm", {u: nostr.panel})}`;
+            (money ? `\n${tm("chip.budget", {b: money})}` : "") + `\n\n${t("msg.dmConfirm", {u: nostr.panel})}`;
           const wrap = await giftWrap(nostr.signer, nostr.orgPk, p.pk, text, [["subject", title], ["a", nostr.coord], ["amigo", p.to]], expSec);
           const n = await publish(uniq([...(await dmRelays(p.pk, nostr.relays)), ...nostr.relays]), wrap);
           p.st = n ? {k: "nostr.sent", n, ok: true} : {k: "nostr.none", ok: false};
@@ -837,6 +848,8 @@ function initOrg() {
   $("#addEx").onclick = exRow;
   $("#draw").onclick = async () => { const first = !last; await doDraw(); if (first && last) $("#results").scrollIntoView({behavior:"smooth"}); };
   $("#relays").value = DEFAULT_RELAYS.join(", ");
+  const region = (navigator.language || "").split("-")[1] || "";
+  $("#currency").value = store.get("ai.cur") || (region === "US" ? "USD" : region === "GB" ? "GBP" : "EUR");
   $("#signMode").onchange = () => $("#bunkerBox").classList.toggle("hidden", $("#signMode").value !== "bunker");
   $$(".mode").forEach(b => b.onclick = () => { setMode(b.dataset.mode); store.set("ai.mode", mode); });
   setMode(store.get("ai.mode") || "classic");
@@ -861,7 +874,7 @@ function initPart(hash) {
     $("#pTagline").textContent = tm("tag");
     $("#unlock").textContent = t("btn.reveal");
     if (s) {
-      $("#pInfo").innerHTML = [s.d && `<span class="chip">📅 ${esc(fmtDate(s.d))}</span>`, s.b && `<span class="chip">${esc(tm("chip.budget", {b: s.b}))}</span>`].filter(Boolean).join("");
+      $("#pInfo").innerHTML = [s.d && `<span class="chip">📅 ${esc(fmtDate(s.d))}</span>`, s.b && `<span class="chip">${esc(tm("chip.budget", {b: fmtMoney(s.b, s.c)}))}</span>`].filter(Boolean).join("");
       if (s.o) $("#confirm").href = `https://wa.me/${s.o}?text=${encodeURIComponent(t("part.confirmTxt", {t: p.t, n: p.g}))}`;
     }
     $("#pAsk").textContent = s ? "" : tm("part.ask");

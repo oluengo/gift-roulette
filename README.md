@@ -16,6 +16,7 @@ Optional [Nostr](https://nostr.com) integration for private delivery and RSVPs.
 - **Private by design**: the organizer runs the draw but never sees the pairings.
 - **Link + PIN** for every participant: the assignment is encrypted inside the link itself; the PIN is random and sent in a separate message.
 - **WhatsApp shortcuts**: send the link and the PIN as two separate messages in one tap each.
+- **Budget currency**: € / $ / £ selector; amounts are shown in each participant's locale format.
 - **Exclusions**: couples or housemates who shouldn't draw each other (one-way or both ways).
 - **Expiry**: links stop revealing the result after the event date + N days (max. 60).
 - **Nostr (optional)**: participants with an npub also get a private NIP-17 message and can RSVP.
