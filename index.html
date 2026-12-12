@@ -137,6 +137,22 @@
   ul.rsvp{list-style:none;padding:0;margin:0}
   ul.rsvp li{padding:9px 0;border-top:1px solid var(--line)}
   .foot{color:var(--muted);font-size:.82rem;text-align:center;margin-top:18px}
+  .mine-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .item{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+  .item:first-child{border-top:0}
+  .item.cur{background:var(--soft);margin:0 -12px;padding:12px;border-radius:12px;border-top-color:transparent}
+  .item .em{font-size:1.5rem;flex:none}
+  .item .tx{flex:1;min-width:0}
+  .item .tx b{display:block;font-family:var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .tx span{font-size:.82rem;color:var(--muted)}
+  .linkbtn{border:0;background:none;color:var(--a2);font-weight:600;padding:0;cursor:pointer;font-size:.85rem}
+  details.adv{margin:4px 0 16px}
+  details.adv summary{cursor:pointer;color:var(--muted);font-size:.9rem;font-weight:600;padding:6px 2px}
+  details.adv[open] summary{margin-bottom:10px}
+  .support{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:28px;color:var(--muted);font-size:.85rem}
+  .support .chip{cursor:pointer;color:var(--text);text-decoration:none;transition:border-color .2s}
+  .support .chip:hover{border-color:var(--a1)}
+  .support a.gh{color:var(--muted)}
   canvas.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 
   @media (prefers-reduced-motion:reduce){
@@ -174,6 +190,23 @@
     <p data-i18n="org.sub"></p>
   </div>
 
+  <div class="card" id="mine">
+    <div class="mine-head">
+      <h2 style="margin:0">🗂️ <span data-i18n="my.title"></span> <span class="opt" id="myCount"></span></h2>
+      <div class="meta" id="myUser" style="font-size:.85rem"></div>
+    </div>
+    <div id="myLogin">
+      <p class="hint" style="margin:8px 0 0" data-i18n="my.hint"></p>
+      <div class="actions">
+        <button class="btn primary" id="myExt" data-i18n="my.ext"></button>
+        <button class="btn" id="myBunkerBtn">Bunker (NIP-46)</button>
+      </div>
+      <div id="myBunkerBox" class="hidden money" style="margin-top:10px"><input id="myBunker" placeholder="bunker://…"><button class="btn primary" id="myBunkerGo" data-i18n="btn.connect"></button></div>
+    </div>
+    <div id="myList" class="hidden" style="margin-top:12px"></div>
+    <div id="myMsg"></div>
+  </div>
+
   <div class="modes" role="radiogroup">
     <button class="mode" data-mode="classic" role="radio"><span class="em">🎁</span><b data-i18n="mode.classic">Clásico</b><span class="d" data-i18n="mode.classic.d"></span></button>
     <button class="mode" data-mode="pongo" role="radio"><span class="em">😈</span><b data-i18n="mode.pongo">Pongo</b><span class="d" data-i18n="mode.pongo.d"></span></button>
@@ -184,7 +217,7 @@
     <div class="grid">
       <div><label for="title" data-i18n="f.title"></label><input id="title"></div>
       <div><label for="date" data-i18n="f.date"></label><input id="date" type="date"></div>
-      <div><label for="budget" id="budgetLabel"></label><div class="money"><input id="budget" type="number" min="0" step="0.5" inputmode="decimal"><select id="currency" aria-label="Currency"><option value="EUR">€ EUR</option><option value="USD">$ USD</option><option value="GBP">£ GBP</option></select></div></div>
+      <div><label for="budget" id="budgetLabel"></label><div class="money"><input id="budget" type="number" min="0" step="any" inputmode="decimal"><select id="currency" aria-label="Currency"><option value="SAT">⚡ sats</option><option value="BTC">₿ BTC</option><option value="EUR">€ EUR</option><option value="USD">$ USD</option><option value="GBP">£ GBP</option></select></div></div>
       <div><label for="orgPhone" data-i18n="f.orgPhone"></label><input id="orgPhone" type="tel" data-i18n-ph="ph.optional"></div>
       <div><label for="expDays" data-i18n="f.exp"></label><input id="expDays" type="number" min="1" max="60" value="60"></div>
     </div>
@@ -204,20 +237,13 @@
     <p class="hint" data-i18n="hint.excl"></p>
   </div>
 
-  <div class="card">
-    <h2><span class="step">4</span>Nostr <span class="opt" data-i18n="nostr.only"></span></h2>
-    <div class="grid">
-      <div><label for="signMode" data-i18n="f.sign"></label>
-        <select id="signMode">
-          <option value="ext" data-i18n="opt.ext"></option>
-          <option value="bunker" data-i18n="opt.bunker"></option>
-          <option value="temp" data-i18n="opt.temp"></option>
-        </select></div>
-      <div id="bunkerBox" class="hidden"><label for="bunker">URL bunker://</label><input id="bunker" placeholder="bunker://…"></div>
+  <details class="adv">
+    <summary data-i18n="adv"></summary>
+    <div class="card" style="margin:0">
+      <label for="relays" data-i18n="f.relays"></label><input id="relays">
+      <p class="hint" data-i18n="hint.nostr"></p>
     </div>
-    <div style="margin-top:14px"><label for="relays" data-i18n="f.relays"></label><input id="relays"></div>
-    <p class="hint" data-i18n="hint.nostr"></p>
-  </div>
+  </details>
 
   <div class="actions"><button class="btn primary big" id="draw" data-i18n="btn.draw"></button></div>
   <div id="drawMsg"></div>
@@ -226,7 +252,6 @@
     <h2><span class="step">✓</span><span data-i18n="s.results"></span></h2>
     <p class="hint" style="margin:0 0 12px" data-i18n-html="hint.results"></p>
     <p class="hint hidden" id="panelBox" style="margin:0 0 12px"><span data-i18n="panel.label"></span> <a id="panelLink" target="_blank" rel="noopener" data-i18n="panel.open"></a> · <button class="btn small" id="copyPanel" data-i18n="btn.copyLink"></button></p>
-    <p class="hint hidden" id="tempKeyBox" style="margin:0 0 12px"><span data-i18n="tempkey"></span><br><span class="mono" id="tempKey"></span></p>
     <table><tbody id="resBody"></tbody></table>
   </div>
 </section>
@@ -296,6 +321,12 @@
   </div>
 </section>
 
+  <footer class="support" id="support">
+    <span data-i18n="foot.tip"></span>
+    <a class="chip hidden" id="tipLn">⚡ Lightning</a>
+    <a class="chip hidden" id="tipBtc">₿ Bitcoin</a>
+    <span>· <a class="gh" href="https://github.com/oluengo/gift-roulette" target="_blank" rel="noopener">GitHub</a></span>
+  </footer>
 </main>
 <script>
 "use strict";
@@ -307,33 +338,34 @@ const ITER = 250000;
 // ================= IDIOMAS =================
 const I18N = {
 es: {
+  "foot.tip":"¿Te ha gustado? Apoya el proyecto",
+  "my.title":"Mis sorteos","my.hint":"Entra con Nostr para guardar tus sorteos cifrados (solo tú puedes leerlos), retomarlos desde cualquier dispositivo y reenviar enlaces. Se borran solos al caducar.","my.ext":"Entrar con extensión","my.as":"{n}","my.logout":"Salir","my.empty":"No tienes sorteos activos.","my.count":"{n}/{max}","my.days":"caduca en {n} d","my.people":"{n} personas","my.open":"Abrir","my.del":"Borrar","my.sure":"¿Seguro?","my.loading":"Cargando tus sorteos…","my.limit":"Has llegado al máximo de {max} sorteos activos. Borra uno o espera a que caduque.","my.saved":"Guardado en «Mis sorteos» ✓","my.saveFail":"No se ha podido guardar en Nostr.","my.new":"+ Nuevo sorteo","my.deleted":"Sorteo borrado.","adv":"Opciones avanzadas (Nostr)","err.nostrHint":"Revisa la conexión o quita las npub.",
   "app.name":"Amigo invisible","org.title":"Haz el sorteo.","org.title2":"Guarda el secreto.",
   "org.sub":"Cada persona recibe su enlace privado. Nadie ve el reparto, ni siquiera tú. No se guarda nada en ningún servidor.",
   "mode.classic":"Clásico","mode.classic.d":"Un regalo de verdad, con presupuesto.",
   "mode.pongo":"Pongo","mode.pongo.d":"Lo más absurdo e inútil posible. Precio simbólico.",
   "s.event":"Evento","f.title":"Nombre del evento","ph.title.classic":"Navidad 2026","ph.title.pongo":"Pongo navideño 2026",
   "f.date":"Fecha del intercambio","f.budget.classic":"Presupuesto máximo","f.budget.pongo":"Precio simbólico",
-  "ph.budget.classic":"20","ph.budget.pongo":"3",
   "f.orgPhone":"Tu móvil (para confirmar asistencia)","ph.optional":"Opcional","f.exp":"Caduca días después del evento (máx. 60)",
   "s.people":"Participantes","btn.addPerson":"+ Añadir persona",
   "hint.people":"Cada persona recibe un <b>PIN aleatorio</b> que se envía en un mensaje aparte del enlace. Con móvil, podrás enviar ambos directamente por WhatsApp. Si añades su <b>npub</b>, además recibe la asignación por mensaje privado de Nostr (NIP-17).",
   "ph.name":"Nombre","ph.phone":"Móvil","ph.npub":"npub (opcional)","remove":"Quitar","mutual":"Mutua",
   "s.excl":"Exclusiones","optional":"(opcional)","btn.addEx":"+ Añadir exclusión","hint.excl":"Ej.: parejas o convivientes que no deben tocarse entre sí.",
-  "nostr.only":"(solo si alguien tiene npub)","f.sign":"Firmar como organizador con",
-  "opt.ext":"Extensión del navegador (NIP-07)","opt.bunker":"Firmante remoto / bunker (NIP-46)","opt.temp":"Clave temporal (sin cuenta)",
+  
+  
   "f.relays":"Relays (separados por comas)",
   "hint.nostr":"Se publica un evento de calendario público (NIP-52) con el título y la fecha, nunca con los nombres. Todo lleva caducidad NIP-40: los relays que la respetan lo borran pasada la fecha.",
   "btn.draw":"Hacer sorteo","btn.redraw":"Repetir sorteo","s.results":"Enlaces para enviar",
   "hint.results":"No ves a quién le toca a quién. <b>No cierres esta página</b> hasta haberlos enviado todos: si la cierras, tendrás que repetir el sorteo.",
   "panel.label":"Panel del evento en Nostr (confirmaciones):","panel.open":"abrir","btn.copyLink":"Copiar enlace",
-  "tempkey":"Clave temporal del organizador (guárdala solo si quieres modificar el evento después):",
+  
   "err.min3":"Hacen falta al menos 3 participantes.","err.dupe":"Hay nombres repetidos. Añade una inicial para distinguirlos.",
   "err.phone":"El móvil de {n} parece incompleto.","err.lib":"No se ha podido cargar la librería de Nostr. Revisa la conexión.",
   "err.npub":"La npub de {n} no es válida.","err.dateNostr":"Para publicar en Nostr hace falta la fecha del intercambio.",
   "err.impossible":"Con esas exclusiones no hay ningún sorteo posible. Quita alguna.",
   "st.connecting":"Conectando con Nostr…","st.publishing":"Publicando evento…","st.links":"Generando enlaces…","st.sending":"Enviando por Nostr…",
   "err.noRelay":"Ningún relay ha aceptado el evento.","ok.draw":"Sorteo hecho. Si lo repites, los enlaces y mensajes anteriores quedan obsoletos.",
-  "err.nostrHint":"Puedes cambiar a «Clave temporal» o quitar las npub.",
+  
   "nostr.sent":"Nostr: enviado ✓ ({n} relays)","nostr.none":"Nostr: ningún relay lo aceptó","nostr.error":"Nostr: error al enviar","nostr.pending":"Nostr: pendiente…",
   "res.pin":"PIN:","res.apart":"(envíalo aparte)","btn.waLink":"1 · Enlace","btn.waPin":"2 · PIN","btn.copyMsg":"Copiar mensaje","btn.copyPin":"Copiar PIN","copied":"Copiado ✓",
   "msg.link.classic":"🎁 {t}\nHola {n}, ya está hecho el sorteo del amigo invisible.\nAbre tu enlace para ver a quién le regalas:\n{u}\nTu PIN te lo envío en otro mensaje.",
@@ -363,33 +395,34 @@ es: {
   "theme":"Cambiar tema"
 },
 en: {
+  "foot.tip":"Enjoyed it? Support the project",
+  "my.title":"My draws","my.hint":"Sign in with Nostr to save your draws encrypted (only you can read them), pick them up from any device and resend links. They delete themselves when they expire.","my.ext":"Sign in with extension","my.as":"{n}","my.logout":"Sign out","my.empty":"No active draws.","my.count":"{n}/{max}","my.days":"expires in {n}d","my.people":"{n} people","my.open":"Open","my.del":"Delete","my.sure":"Sure?","my.loading":"Loading your draws…","my.limit":"You've reached the maximum of {max} active draws. Delete one or wait for it to expire.","my.saved":"Saved to “My draws” ✓","my.saveFail":"Couldn't save to Nostr.","my.new":"+ New draw","my.deleted":"Draw deleted.","adv":"Advanced options (Nostr)","err.nostrHint":"Check your connection or remove the npubs.",
   "app.name":"Secret Santa","org.title":"Draw the names.","org.title2":"Keep the secret.",
   "org.sub":"Everyone gets their own private link. Nobody sees the pairings, not even you. Nothing is stored on any server.",
   "mode.classic":"Classic","mode.classic.d":"A real gift, with a budget.",
   "mode.pongo":"Pongo","mode.pongo.d":"The most absurd, useless thing possible. Token price.",
   "s.event":"Event","f.title":"Event name","ph.title.classic":"Christmas 2026","ph.title.pongo":"Pongo Christmas 2026",
   "f.date":"Exchange date","f.budget.classic":"Maximum budget","f.budget.pongo":"Token price",
-  "ph.budget.classic":"20","ph.budget.pongo":"3",
   "f.orgPhone":"Your phone (for RSVPs)","ph.optional":"Optional","f.exp":"Expires days after the event (max. 60)",
   "s.people":"Participants","btn.addPerson":"+ Add person",
   "hint.people":"Everyone gets a <b>random PIN</b>, sent in a separate message from the link. With a phone number you can send both straight to WhatsApp. If you add their <b>npub</b>, they also get the assignment as a private Nostr message (NIP-17).",
   "ph.name":"Name","ph.phone":"Phone","ph.npub":"npub (optional)","remove":"Remove","mutual":"Both ways",
   "s.excl":"Exclusions","optional":"(optional)","btn.addEx":"+ Add exclusion","hint.excl":"E.g. couples or housemates who shouldn't draw each other.",
-  "nostr.only":"(only if someone has an npub)","f.sign":"Sign as organizer with",
-  "opt.ext":"Browser extension (NIP-07)","opt.bunker":"Remote signer / bunker (NIP-46)","opt.temp":"Temporary key (no account)",
+  
+  
   "f.relays":"Relays (comma-separated)",
   "hint.nostr":"A public calendar event (NIP-52) is published with the title and date, never the names. Everything carries a NIP-40 expiration: relays that honour it delete it after the date.",
   "btn.draw":"Draw names","btn.redraw":"Draw again","s.results":"Links to send",
   "hint.results":"You can't see who got whom. <b>Don't close this page</b> until you've sent them all: if you close it, you'll have to draw again.",
   "panel.label":"Nostr event page (RSVPs):","panel.open":"open","btn.copyLink":"Copy link",
-  "tempkey":"Organizer's temporary key (only save it if you want to edit the event later):",
+  
   "err.min3":"You need at least 3 participants.","err.dupe":"There are duplicate names. Add an initial to tell them apart.",
   "err.phone":"{n}'s phone number looks incomplete.","err.lib":"Couldn't load the Nostr library. Check your connection.",
   "err.npub":"{n}'s npub isn't valid.","err.dateNostr":"Publishing to Nostr needs the exchange date.",
   "err.impossible":"With those exclusions no draw is possible. Remove one.",
   "st.connecting":"Connecting to Nostr…","st.publishing":"Publishing event…","st.links":"Generating links…","st.sending":"Sending via Nostr…",
   "err.noRelay":"No relay accepted the event.","ok.draw":"Done! If you draw again, the previous links and messages become obsolete.",
-  "err.nostrHint":"You can switch to “Temporary key” or remove the npubs.",
+  
   "nostr.sent":"Nostr: sent ✓ ({n} relays)","nostr.none":"Nostr: no relay accepted it","nostr.error":"Nostr: sending failed","nostr.pending":"Nostr: pending…",
   "res.pin":"PIN:","res.apart":"(send it separately)","btn.waLink":"1 · Link","btn.waPin":"2 · PIN","btn.copyMsg":"Copy message","btn.copyPin":"Copy PIN","copied":"Copied ✓",
   "msg.link.classic":"🎁 {t}\nHi {n}, the Secret Santa draw is done.\nOpen your link to see who you're buying for:\n{u}\nI'll send your PIN in another message.",
@@ -419,33 +452,34 @@ en: {
   "theme":"Toggle theme"
 },
 ca: {
+  "foot.tip":"T'ha agradat? Dona suport al projecte",
+  "my.title":"Els meus sorteigs","my.hint":"Entra amb Nostr per desar els teus sorteigs xifrats (només tu els pots llegir), reprendre'ls des de qualsevol dispositiu i reenviar enllaços. S'esborren sols quan caduquen.","my.ext":"Entra amb extensió","my.as":"{n}","my.logout":"Surt","my.empty":"No tens cap sorteig actiu.","my.count":"{n}/{max}","my.days":"caduca en {n} d","my.people":"{n} persones","my.open":"Obre","my.del":"Esborra","my.sure":"Segur?","my.loading":"Carregant els teus sorteigs…","my.limit":"Has arribat al màxim de {max} sorteigs actius. Esborra'n un o espera que caduqui.","my.saved":"Desat a «Els meus sorteigs» ✓","my.saveFail":"No s'ha pogut desar a Nostr.","my.new":"+ Nou sorteig","my.deleted":"Sorteig esborrat.","adv":"Opcions avançades (Nostr)","err.nostrHint":"Revisa la connexió o treu les npub.",
   "app.name":"Amic invisible","org.title":"Fes el sorteig.","org.title2":"Guarda el secret.",
   "org.sub":"Cada persona rep el seu enllaç privat. Ningú no veu el repartiment, ni tan sols tu. No es desa res a cap servidor.",
   "mode.classic":"Clàssic","mode.classic.d":"Un regal de debò, amb pressupost.",
   "mode.pongo":"Pongo","mode.pongo.d":"El més absurd i inútil possible. Preu simbòlic.",
   "s.event":"Esdeveniment","f.title":"Nom de l'esdeveniment","ph.title.classic":"Nadal 2026","ph.title.pongo":"Pongo de Nadal 2026",
   "f.date":"Data de l'intercanvi","f.budget.classic":"Pressupost màxim","f.budget.pongo":"Preu simbòlic",
-  "ph.budget.classic":"20","ph.budget.pongo":"3",
   "f.orgPhone":"El teu mòbil (per confirmar l'assistència)","ph.optional":"Opcional","f.exp":"Caduca dies després de l'esdeveniment (màx. 60)",
   "s.people":"Participants","btn.addPerson":"+ Afegeix persona",
   "hint.people":"Cada persona rep un <b>PIN aleatori</b> que s'envia en un missatge a part de l'enllaç. Amb mòbil, podràs enviar-los tots dos directament per WhatsApp. Si afegeixes el seu <b>npub</b>, també rep l'assignació per missatge privat de Nostr (NIP-17).",
   "ph.name":"Nom","ph.phone":"Mòbil","ph.npub":"npub (opcional)","remove":"Treu","mutual":"Mútua",
   "s.excl":"Exclusions","optional":"(opcional)","btn.addEx":"+ Afegeix exclusió","hint.excl":"Ex.: parelles o persones que viuen juntes i que no s'han de tocar entre si.",
-  "nostr.only":"(només si algú té npub)","f.sign":"Signar com a organitzador amb",
-  "opt.ext":"Extensió del navegador (NIP-07)","opt.bunker":"Signant remot / bunker (NIP-46)","opt.temp":"Clau temporal (sense compte)",
+  
+  
   "f.relays":"Relays (separats per comes)",
   "hint.nostr":"Es publica un esdeveniment de calendari públic (NIP-52) amb el títol i la data, mai amb els noms. Tot porta caducitat NIP-40: els relays que la respecten l'esborren passada la data.",
   "btn.draw":"Fes el sorteig","btn.redraw":"Repeteix el sorteig","s.results":"Enllaços per enviar",
   "hint.results":"No veus a qui li toca qui. <b>No tanquis aquesta pàgina</b> fins que els hagis enviat tots: si la tanques, hauràs de repetir el sorteig.",
   "panel.label":"Tauler de l'esdeveniment a Nostr (confirmacions):","panel.open":"obre","btn.copyLink":"Copia l'enllaç",
-  "tempkey":"Clau temporal de l'organitzador (desa-la només si vols modificar l'esdeveniment després):",
+  
   "err.min3":"Calen almenys 3 participants.","err.dupe":"Hi ha noms repetits. Afegeix una inicial per distingir-los.",
   "err.phone":"El mòbil de {n} sembla incomplet.","err.lib":"No s'ha pogut carregar la llibreria de Nostr. Revisa la connexió.",
   "err.npub":"L'npub de {n} no és vàlida.","err.dateNostr":"Per publicar a Nostr cal la data de l'intercanvi.",
   "err.impossible":"Amb aquestes exclusions no hi ha cap sorteig possible. Treu-ne alguna.",
   "st.connecting":"Connectant amb Nostr…","st.publishing":"Publicant l'esdeveniment…","st.links":"Generant enllaços…","st.sending":"Enviant per Nostr…",
   "err.noRelay":"Cap relay no ha acceptat l'esdeveniment.","ok.draw":"Sorteig fet. Si el repeteixes, els enllaços i missatges anteriors queden obsolets.",
-  "err.nostrHint":"Pots canviar a «Clau temporal» o treure les npub.",
+  
   "nostr.sent":"Nostr: enviat ✓ ({n} relays)","nostr.none":"Nostr: cap relay no l'ha acceptat","nostr.error":"Nostr: error en enviar","nostr.pending":"Nostr: pendent…",
   "res.pin":"PIN:","res.apart":"(envia'l a part)","btn.waLink":"1 · Enllaç","btn.waPin":"2 · PIN","btn.copyMsg":"Copia el missatge","btn.copyPin":"Copia el PIN","copied":"Copiat ✓",
   "msg.link.classic":"🎁 {t}\nHola {n}, ja s'ha fet el sorteig de l'amic invisible.\nObre el teu enllaç per veure a qui li regales:\n{u}\nEl PIN te l'envio en un altre missatge.",
@@ -474,12 +508,8 @@ ca: {
   "err.noExt":"No es detecta cap extensió de Nostr (Alby, nos2x…).","err.noNip44":"La teva extensió no admet xifratge NIP-44.","err.badBunker":"La URL bunker:// no és vàlida.",
   "theme":"Canvia el tema"
 }};
-const store = {
-  get: k => { try { return localStorage.getItem(k); } catch { return null; } },
-  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
-};
 const navLang = (navigator.language || "").toLowerCase().slice(0, 2);
-let lang = store.get("ai.lang") || (I18N[navLang] ? navLang : "en");
+let lang = I18N[navLang] ? navLang : "en";
 let mode = "classic";
 let onLang = null;
 const t = (k, v = {}) => (I18N[lang][k] ?? I18N.es[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
@@ -495,7 +525,7 @@ function applyI18n() {
   document.title = t("app.name");
   if (onLang) onLang();
 }
-$$(".seg button").forEach(b => b.onclick = () => { lang = b.dataset.lang; store.set("ai.lang", lang); applyI18n(); });
+$$(".seg button").forEach(b => b.onclick = () => { lang = b.dataset.lang; applyI18n(); });
 
 // ================= TEMA =================
 const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
@@ -504,8 +534,8 @@ function setTheme(th) {
   document.documentElement.dataset.theme = th;
   $("#themeBtn").innerHTML = th === "dark" ? SUN : MOON;
 }
-setTheme(store.get("ai.theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
-$("#themeBtn").onclick = () => { const th = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; store.set("ai.theme", th); setTheme(th); };
+setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+$("#themeBtn").onclick = () => { const th = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; setTheme(th); };
 
 // ================= MODO (clásico / pongo) =================
 const GIFT = `<svg viewBox="0 0 120 120" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
@@ -519,8 +549,11 @@ function setMode(m) {
   $("#front").innerHTML = GIFT + (mode === "pongo" ? `<span class="sticker">${esc(t("sticker"))}</span>` : "");
   $$(".mode").forEach(b => { b.classList.toggle("on", b.dataset.mode === mode); b.setAttribute("aria-checked", b.dataset.mode === mode); });
   if ($("#title")) $("#title").placeholder = tm("ph.title");
-  if ($("#budget")) { $("#budget").placeholder = tm("ph.budget"); $("#budgetLabel").textContent = tm("f.budget"); }
+  if ($("#budget")) { $("#budget").placeholder = budgetPh(); $("#budgetLabel").textContent = tm("f.budget"); }
 }
+
+const BUDGET_PH = { SAT: {classic: "21000", pongo: "2100"}, BTC: {classic: "0.0002", pongo: "0.00002"}, FIAT: {classic: "20", pongo: "3"} };
+const budgetPh = () => { const c = $("#currency") ? $("#currency").value : "SAT"; return (BUDGET_PH[c] || BUDGET_PH.FIAT)[mode]; };
 
 // ================= UTILIDADES =================
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -536,6 +569,8 @@ const LOCALE = () => ({ca:"ca-ES",es:"es-ES",en:"en-GB"}[lang]);
 const fmtMoney = (amount, cur) => {
   if (!amount) return "";
   if (!cur || isNaN(+amount)) return String(amount);
+  if (cur === "SAT") return new Intl.NumberFormat(LOCALE(), {maximumFractionDigits: 0}).format(+amount) + " sats";
+  if (cur === "BTC") return "₿" + new Intl.NumberFormat(LOCALE(), {maximumFractionDigits: 8}).format(+amount);
   try { return new Intl.NumberFormat(LOCALE(), {style:"currency", currency:cur, currencyDisplay:"narrowSymbol", minimumFractionDigits: +amount % 1 ? 2 : 0}).format(+amount); }
   catch { return `${amount} ${cur}`; }
 };
@@ -679,18 +714,25 @@ function relayList() {
 }
 
 // ================= MODO ORGANIZADOR =================
-let last = null; // último sorteo (para re-pintar al cambiar idioma)
-function personRow() {
+const MAX_ACTIVE = 5, K_APP = 30078, APP_T = "gift-roulette";
+let last = null;          // sorteo mostrado {out, title, panel}
+let session = null;       // organizador conectado a Nostr {signer, pk, name}
+let mine = [];            // sorteos guardados activos [{id, rec, rsvp}]
+let curId = null, curEvD = null; // sorteo abierto (para guardar/repetir sobre el mismo)
+const newId = () => b64u(crypto.getRandomValues(new Uint8Array(9)));
+
+function personRow(p = {}) {
   const d = document.createElement("div");
   d.className = "row p";
   d.innerHTML = `<input class="pn" data-i18n-ph="ph.name"><input class="pp" type="tel" data-i18n-ph="ph.phone">
     <input class="pk" data-i18n-ph="ph.npub" autocapitalize="off" spellcheck="false"><button class="x" data-i18n-title="remove">✕</button>`;
+  d.querySelector(".pn").value = p.name || ""; d.querySelector(".pp").value = p.phone || ""; d.querySelector(".pk").value = p.npub || "";
   d.querySelector("button").onclick = () => { d.remove(); refreshExSelects(); };
   d.querySelector(".pn").addEventListener("input", refreshExSelects);
   $("#people").appendChild(d); applyI18n();
 }
 const names = () => $$("#people .pn").map(i => i.value.trim());
-function exRow() {
+function exRow(x) {
   const d = document.createElement("div");
   d.className = "row ex";
   d.innerHTML = `<select class="ea"></select><select class="eb"></select>
@@ -698,6 +740,7 @@ function exRow() {
     <button class="x" data-i18n-title="remove">✕</button>`;
   d.querySelector("button").onclick = () => d.remove();
   $("#excl").appendChild(d); refreshExSelects(); applyI18n();
+  if (x) { d.querySelector(".ea").value = x[0]; d.querySelector(".eb").value = x[1]; d.querySelector(".em").checked = !!x[2]; }
 }
 function refreshExSelects() {
   const list = names().filter(Boolean);
@@ -712,9 +755,131 @@ function showDrawMsg(key, type = "err", vars = {}, extra = "") {
   drawMsg = key ? {key, type, vars, extra} : null;
   $("#drawMsg").innerHTML = key ? `<div class="msg ${type}">${esc(t(key, vars) + extra)}</div>` : "";
 }
+const myMsg = (key, type = "err") => { $("#myMsg").innerHTML = key ? `<div class="msg ${type}">${esc(t(key))}</div>` : ""; };
 
+// ---------- Mis sorteos (guardados cifrados en Nostr, NIP-78 + NIP-44 a uno mismo) ----------
+async function connect(m) {
+  myMsg("");
+  try {
+    await nt();
+    const signer = await makeSigner(m, $("#myBunker").value);
+    const pk = await signer.getPublicKey();
+    session = { signer, pk, name: NT.nip19.npubEncode(pk).slice(0, 14) + "…" };
+    renderMine(true);
+    pool.querySync(relayList(), { kinds: [0], authors: [pk] }, { maxWait: 3000 }).then(ms => {
+      const m0 = ms.sort((a, b) => b.created_at - a.created_at)[0];
+      try { const j = JSON.parse(m0.content); if (j.display_name || j.name) { session.name = j.display_name || j.name; renderMine(); } } catch {}
+    });
+    await loadMine();
+  } catch (e) { session = null; renderMine(); $("#myMsg").innerHTML = `<div class="msg err">${esc(e.message || e)}</div>`; }
+}
+async function loadMine() {
+  const relays = relayList();
+  const evs = await pool.querySync(relays, { kinds: [K_APP], authors: [session.pk], "#t": [APP_T] }, { maxWait: 4000 });
+  const byD = {};
+  evs.forEach(e => { const d = tag(e, "d"); if (!byD[d] || byD[d].created_at < e.created_at) byD[d] = e; });
+  const list = [];
+  for (const e of Object.values(byD)) {
+    const x = parseInt(tag(e, "expiration") || "0", 10);
+    if (!e.content || (x && x < now())) continue;
+    try { list.push({ id: tag(e, "d"), rec: JSON.parse(await session.signer.dec(session.pk, e.content)) }); } catch {}
+  }
+  mine = list;
+  await loadRsvpCounts();
+  renderMine();
+}
+async function loadRsvpCounts() {
+  const coords = mine.map(x => x.rec.coord).filter(Boolean);
+  if (!coords.length) return;
+  const rs = await pool.querySync(relayList(), { kinds: [K_RSVP], "#a": coords }, { maxWait: 3000 });
+  const lastBy = {};
+  rs.forEach(r => { const k = tag(r, "a") + r.pubkey; if (!lastBy[k] || lastBy[k].created_at < r.created_at) lastBy[k] = r; });
+  mine.forEach(x => x.rsvp = Object.values(lastBy).filter(r => tag(r, "a") === x.rec.coord && tag(r, "status") === "accepted").length);
+}
+function renderMine(loading) {
+  const on = !!session;
+  $("#myLogin").classList.toggle("hidden", on);
+  $("#myList").classList.toggle("hidden", !on);
+  $("#myCount").textContent = on && !loading ? t("my.count", {n: mine.length, max: MAX_ACTIVE}) : "";
+  $("#myUser").innerHTML = on ? `${esc(session.name)} · <button class="linkbtn" id="myOut">${esc(t("my.logout"))}</button>` : "";
+  if (!on) return;
+  $("#myOut").onclick = () => { session = null; mine = []; myMsg(""); renderMine(); };
+  if (loading) { $("#myList").innerHTML = `<p class="meta">${esc(t("my.loading"))}</p>`; return; }
+  const sorted = [...mine].sort((a, b) => (a.rec.date || "").localeCompare(b.rec.date || ""));
+  $("#myList").innerHTML = (sorted.length ? sorted.map(x => {
+    const r = x.rec, left = Math.max(0, Math.ceil((r.exp - Date.now()) / 86400000));
+    const meta = [r.date && fmtDate(r.date), t("my.people", {n: r.people.length}), x.rsvp ? `✅ ${x.rsvp}` : "", t("my.days", {n: left})].filter(Boolean).join(" · ");
+    return `<div class="item${x.id === curId ? " cur" : ""}" data-id="${esc(x.id)}">
+      <span class="em">${r.mode === "pongo" ? "😈" : "🎁"}</span>
+      <div class="tx"><b>${esc(r.title)}</b><span>${esc(meta)}</span></div>
+      <button class="btn small op">${esc(t("my.open"))}</button><button class="btn small dl">${esc(t("my.del"))}</button></div>`;
+  }).join("") : `<p class="meta" style="margin:0">${esc(t("my.empty"))}</p>`) +
+    `<div class="actions"><button class="btn" id="myNew">${esc(t("my.new"))}</button></div>`;
+  $$("#myList .item").forEach(el => {
+    const x = mine.find(m => m.id === el.dataset.id);
+    el.querySelector(".op").onclick = () => openDraw(x);
+    const del = el.querySelector(".dl");
+    del.onclick = () => {
+      if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = t("my.sure"); setTimeout(() => { if (del.isConnected) { delete del.dataset.sure; del.textContent = t("my.del"); } }, 3000); return; }
+      deleteDraw(x);
+    };
+  });
+  $("#myNew").onclick = () => { newDraw(); $("#title").focus(); };
+}
+async function saveRecord(rec, expSec) {
+  const content = await session.signer.enc(session.pk, JSON.stringify(rec));
+  const ev = await session.signer.signEvent({ kind: K_APP, created_at: now(), content,
+    tags: [["d", curId], ["t", APP_T], ["expiration", String(expSec)]] });
+  return publish(relayList(), ev);
+}
+async function deleteDraw(x) {
+  try {
+    const relays = relayList();
+    // 1) vaciar el registro (los relays sustituyen eventos direccionables) 2) petición de borrado NIP-09
+    const blank = await session.signer.signEvent({ kind: K_APP, created_at: now(), content: "",
+      tags: [["d", x.id], ["t", APP_T], ["expiration", String(now() + 86400)]] });
+    await publish(relays, blank);
+    const tags = [["a", `${K_APP}:${session.pk}:${x.id}`], ["k", String(K_APP)]];
+    if (x.rec.coord) tags.push(["a", x.rec.coord], ["k", String(K_CAL)]);
+    await publish(relays, await session.signer.signEvent({ kind: 5, created_at: now(), content: "", tags }));
+    mine = mine.filter(m => m.id !== x.id);
+    if (curId === x.id) newDraw();
+    renderMine(); myMsg("my.deleted", "ok");
+  } catch (e) { $("#myMsg").innerHTML = `<div class="msg err">${esc(e.message || e)}</div>`; }
+}
+function fillForm(r) {
+  setMode(r.mode);
+  $("#title").value = r.title === t("app.name") ? "" : r.title; $("#date").value = r.date || "";
+  $("#budget").value = r.budget || ""; $("#currency").value = r.cur || "SAT";
+  $("#orgPhone").value = r.orgPhone || ""; $("#expDays").value = r.days || 60;
+  $("#people").innerHTML = ""; $("#excl").innerHTML = "";
+  r.people.forEach(p => personRow(p));
+  (r.excl || []).forEach(e => exRow(e));
+}
+function openDraw(x) {
+  curId = x.id; curEvD = x.rec.evd || null;
+  fillForm(x.rec);
+  last = { out: x.rec.people, title: x.rec.title, panel: x.rec.panel };
+  $("#draw").dataset.i18n = "btn.redraw"; $("#draw").textContent = t("btn.redraw");
+  showDrawMsg(""); renderResults(); renderMine();
+  $("#results").scrollIntoView({behavior: "smooth"});
+}
+function newDraw() {
+  curId = null; curEvD = null; last = null;
+  ["#title", "#date", "#budget", "#orgPhone"].forEach(s => $(s).value = "");
+  $("#expDays").value = 60;
+  $("#people").innerHTML = ""; $("#excl").innerHTML = "";
+  for (let i = 0; i < 4; i++) personRow();
+  $("#results").classList.add("hidden");
+  $("#draw").dataset.i18n = "btn.draw"; $("#draw").textContent = t("btn.draw");
+  showDrawMsg(""); renderMine();
+  scrollTo({top: 0, behavior: "smooth"});
+}
+
+// ---------- Sorteo ----------
 async function doDraw() {
   showDrawMsg("");
+  if (session && !curId && mine.length >= MAX_ACTIVE) return showDrawMsg("my.limit", "err", {max: MAX_ACTIVE});
   const rows = $$("#people .row").map(r => ({
     name: r.querySelector(".pn").value.trim(), phone: r.querySelector(".pp").value.trim(), npub: r.querySelector(".pk").value.trim()
   })).filter(p => p.name);
@@ -730,12 +895,13 @@ async function doDraw() {
   }
 
   const idx = Object.fromEntries(rows.map((p, i) => [p.name, i]));
-  const forbidden = new Set();
+  const forbidden = new Set(), excl = [];
   $$("#excl .row").forEach(r => {
-    const a = r.querySelector(".ea").value, b = r.querySelector(".eb").value;
+    const a = r.querySelector(".ea").value, b = r.querySelector(".eb").value, both = r.querySelector(".em").checked;
     if (!a || !b || a === b || !(a in idx) || !(b in idx)) return;
+    excl.push([a, b, both]);
     forbidden.add(idx[a] + ">" + idx[b]);
-    if (r.querySelector(".em").checked) forbidden.add(idx[b] + ">" + idx[a]);
+    if (both) forbidden.add(idx[b] + ">" + idx[a]);
   });
   const res = drawPairs(rows.length, forbidden);
   if (!res) return showDrawMsg("err.impossible");
@@ -744,29 +910,30 @@ async function doDraw() {
   const date = $("#date").value;
   const budget = $("#budget").value.trim(), cur = $("#currency").value;
   const money = fmtMoney(budget, cur);
-  store.set("ai.cur", cur);
   const orgPhone = waNumber($("#orgPhone").value);
   const days = Math.min(60, Math.max(1, parseInt($("#expDays").value, 10) || 60));
   const exp = (date ? new Date(date + "T23:59:59") : new Date()).getTime() + days * 86400000;
   const expSec = Math.floor(exp / 1000);
   const btn = $("#draw"); btn.disabled = true;
   const base = location.href.split("#")[0];
-  let nostr = null;
+  let nostr = null, saved = "";
   try {
+    // 1) Evento público de calendario (sin nombres), solo si alguien tiene npub
     if (useNostr) {
       btn.textContent = t("st.connecting");
       const relays = relayList();
-      const signer = await makeSigner($("#signMode").value, $("#bunker").value);
-      const orgPk = await signer.getPublicKey();
-      const d = b64u(crypto.getRandomValues(new Uint8Array(9)));
+      const signer = session ? session.signer : await makeSigner("temp");
+      const orgPk = session ? session.pk : await signer.getPublicKey();
+      const d = (session && curEvD) || newId();
       btn.textContent = t("st.publishing");
       const ev = await signer.signEvent({ kind: K_CAL, created_at: now(), content: money ? tm("ev.budget", {b: money}) : "",
         tags: [["d", d], ["title", title], ["start", date], ["t", "amigoinvisible"], ["t", mode], ["expiration", String(expSec)]] });
       if (!(await publish(relays, ev))) throw new Error(t("err.noRelay"));
       const coord = `${K_CAL}:${orgPk}:${d}`;
       const naddr = NT.nip19.naddrEncode({ kind: K_CAL, pubkey: orgPk, identifier: d, relays: relays.slice(0, 3) });
-      nostr = { signer, orgPk, relays, coord, naddr, panel: base + "#n=" + naddr };
+      nostr = { signer, orgPk, relays, coord, naddr, d, panel: base + "#n=" + naddr };
     }
+    // 2) Enlaces cifrados con PIN aleatorio (para todos)
     btn.textContent = t("st.links");
     const out = [];
     for (let i = 0; i < rows.length; i++) {
@@ -774,29 +941,45 @@ async function doDraw() {
       const pin = String(randInt(10000)).padStart(4, "0");
       const secret = await encryptFor(pin, {r: rows[res[i]].name, d: date, b: budget, c: cur, o: orgPhone, e: exp, n: nostr ? nostr.naddr : ""});
       const payload = {v:1, g:p.name, t:title, e:exp, m:mode, l:lang, ...secret};
-      out.push({...p, pin, to: rows[res[i]].name, url: base + "#" + strToB64u(JSON.stringify(payload))});
+      out.push({...p, pin, url: base + "#" + strToB64u(JSON.stringify(payload))});
     }
-    last = {out, title, nostr};
+    last = {out, title, panel: nostr ? nostr.panel : ""};
     renderResults();
-
+    // 3) Mensajes privados NIP-17 a quien tenga npub
     if (nostr) {
       btn.textContent = t("st.sending");
       for (const p of out.filter(x => x.pk)) {
+        const to = rows[res[rows.findIndex(r => r.name === p.name)]].name;
         try {
-          const text = tm("msg.dm", {t: title, n: p.name, to: p.to}) + `\n📅 ${fmtDate(date)}` +
+          const text = tm("msg.dm", {t: title, n: p.name, to}) + `\n📅 ${fmtDate(date)}` +
             (money ? `\n${tm("chip.budget", {b: money})}` : "") + `\n\n${t("msg.dmConfirm", {u: nostr.panel})}`;
-          const wrap = await giftWrap(nostr.signer, nostr.orgPk, p.pk, text, [["subject", title], ["a", nostr.coord], ["amigo", p.to]], expSec);
+          const wrap = await giftWrap(nostr.signer, nostr.orgPk, p.pk, text, [["subject", title], ["a", nostr.coord], ["amigo", to]], expSec);
           const n = await publish(uniq([...(await dmRelays(p.pk, nostr.relays)), ...nostr.relays]), wrap);
           p.st = n ? {k: "nostr.sent", n, ok: true} : {k: "nostr.none", ok: false};
         } catch (e) { console.error(e); p.st = {k: "nostr.error", ok: false}; }
         renderResults();
       }
     }
-    showDrawMsg("ok.draw", "ok");
+    // 4) Guardar en «Mis sorteos» (cifrado para el organizador, caduca solo)
+    if (session) {
+      curId = curId || newId();
+      curEvD = nostr ? nostr.d : null;
+      const rec = { v: 1, title, date, budget, cur, orgPhone, days, mode, exp, excl,
+        people: out.map(({name, phone, npub, pk, pin, url, st}) => ({name, phone, npub, pk, pin, url, st})),
+        panel: nostr ? nostr.panel : "", coord: nostr ? nostr.coord : "", evd: curEvD };
+      const n = await saveRecord(rec, expSec).catch(() => 0);
+      if (n) {
+        const i = mine.findIndex(m => m.id === curId), item = { id: curId, rec, rsvp: 0 };
+        i >= 0 ? (mine[i] = item) : mine.push(item);
+        saved = " " + t("my.saved");
+      } else saved = " " + t("my.saveFail");
+      renderMine();
+    }
+    showDrawMsg("ok.draw", "ok", {}, saved);
     btn.dataset.i18n = "btn.redraw";
   } catch (e) {
     console.error(e);
-    showDrawMsg("", "err"); $("#drawMsg").innerHTML = `<div class="msg err">Nostr: ${esc(e.message || e)} ${esc(t("err.nostrHint"))}</div>`;
+    showDrawMsg(""); $("#drawMsg").innerHTML = `<div class="msg err">Nostr: ${esc(e.message || e)} ${esc(t("err.nostrHint"))}</div>`;
   } finally {
     btn.disabled = false; btn.textContent = t(btn.dataset.i18n);
   }
@@ -811,15 +994,10 @@ async function copy(text, b) {
 }
 function renderResults() {
   if (!last) return;
-  const {out, title, nostr} = last;
+  const {out, title, panel} = last;
   const tb = $("#resBody"); tb.innerHTML = "";
-  $("#panelBox").classList.toggle("hidden", !nostr);
-  $("#tempKeyBox").classList.toggle("hidden", !(nostr && nostr.signer.sk));
-  if (nostr) {
-    $("#panelLink").href = nostr.panel;
-    $("#copyPanel").onclick = e => copy(nostr.panel, e.target);
-    if (nostr.signer.sk) $("#tempKey").textContent = NT.nip19.nsecEncode(nostr.signer.sk);
-  }
+  $("#panelBox").classList.toggle("hidden", !panel);
+  if (panel) { $("#panelLink").href = panel; $("#copyPanel").onclick = e => copy(panel, e.target); }
   out.forEach(p => {
     const tr = document.createElement("tr");
     const num = p.phone ? waNumber(p.phone) : "";
@@ -844,16 +1022,18 @@ function renderResults() {
 function initOrg() {
   $("#org").classList.remove("hidden");
   for (let i = 0; i < 4; i++) personRow();
-  $("#addPerson").onclick = personRow;
-  $("#addEx").onclick = exRow;
-  $("#draw").onclick = async () => { const first = !last; await doDraw(); if (first && last) $("#results").scrollIntoView({behavior:"smooth"}); };
+  $("#addPerson").onclick = () => personRow();
+  $("#addEx").onclick = () => exRow();
+  $("#draw").onclick = async () => { const first = $("#results").classList.contains("hidden"); await doDraw(); if (first && last) $("#results").scrollIntoView({behavior:"smooth"}); };
   $("#relays").value = DEFAULT_RELAYS.join(", ");
-  const region = (navigator.language || "").split("-")[1] || "";
-  $("#currency").value = store.get("ai.cur") || (region === "US" ? "USD" : region === "GB" ? "GBP" : "EUR");
-  $("#signMode").onchange = () => $("#bunkerBox").classList.toggle("hidden", $("#signMode").value !== "bunker");
-  $$(".mode").forEach(b => b.onclick = () => { setMode(b.dataset.mode); store.set("ai.mode", mode); });
-  setMode(store.get("ai.mode") || "classic");
-  onLang = () => { setMode(mode); renderResults(); if (drawMsg) showDrawMsg(drawMsg.key, drawMsg.type, drawMsg.vars); };
+  $("#currency").value = "SAT";
+  $("#currency").onchange = () => $("#budget").placeholder = budgetPh();
+  $("#myExt").onclick = () => connect("ext");
+  $("#myBunkerBtn").onclick = () => $("#myBunkerBox").classList.toggle("hidden");
+  $("#myBunkerGo").onclick = () => connect("bunker");
+  $$(".mode").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  setMode("classic");
+  onLang = () => { setMode(mode); renderResults(); renderMine(); if (drawMsg) showDrawMsg(drawMsg.key, drawMsg.type, drawMsg.vars, drawMsg.extra); };
 }
 
 // ================= MODO PARTICIPANTE =================
@@ -863,7 +1043,7 @@ function initPart(hash) {
   try { p = JSON.parse(b64uToStr(hash)); if (p.v !== 1) throw 0; }
   catch { $("#pHello").textContent = t("part.invalid"); $("#pLock").classList.add("hidden"); $("#stage").classList.add("hidden"); return; }
   setMode(p.m);
-  if (!store.get("ai.lang") && p.l && I18N[p.l]) { lang = p.l; }
+  if (p.l && I18N[p.l]) lang = p.l;
   const expired = Date.now() > p.e;
 
   const paint = () => {
@@ -997,11 +1177,25 @@ async function initEvent(naddr) {
   $("#evBunkerGo").onclick = () => login("bunker");
 }
 
+// ================= APOYO (footer) =================
+// Pon aquí tus direcciones; si están vacías, el botón no se muestra.
+const LN_ADDRESS = "oluengo@rizful.com";
+const BTC_ADDRESS = "";  // p. ej. bc1q…
+function initSupport() {
+  if (!LN_ADDRESS && !BTC_ADDRESS) $("#support [data-i18n='foot.tip']").classList.add("hidden");
+  [["#tipLn", LN_ADDRESS, "lightning:"], ["#tipBtc", BTC_ADDRESS, "bitcoin:"]].forEach(([sel, addr, scheme]) => {
+    if (!addr) return;
+    const a = $(sel); a.href = scheme + addr; a.title = addr; a.classList.remove("hidden");
+    a.addEventListener("click", () => copy(addr, a)); // abre la wallet y además copia la dirección
+  });
+}
+
 // ================= ARRANQUE =================
 const h = location.hash.slice(1);
 if (h.startsWith("n=")) initEvent(h.slice(2));
 else if (h) initPart(h);
 else initOrg();
+initSupport();
 applyI18n();
 </script>
 </body>

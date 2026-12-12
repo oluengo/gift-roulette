@@ -16,10 +16,12 @@ Optional [Nostr](https://nostr.com) integration for private delivery and RSVPs.
 - **Private by design**: the organizer runs the draw but never sees the pairings.
 - **Link + PIN** for every participant: the assignment is encrypted inside the link itself; the PIN is random and sent in a separate message.
 - **WhatsApp shortcuts**: send the link and the PIN as two separate messages in one tap each.
-- **Budget currency**: € / $ / £ selector; amounts are shown in each participant's locale format.
+- **Budget currency**: ⚡ sats (default), ₿ BTC, € EUR, $ USD or £ GBP; amounts are shown in each participant's locale format.
 - **Exclusions**: couples or housemates who shouldn't draw each other (one-way or both ways).
 - **Expiry**: links stop revealing the result after the event date + N days (max. 60).
+- **My draws (Nostr)**: sign in with your npub to save your draws encrypted to yourself, reopen them from any device, resend links/PINs, see RSVPs and delete them. Max. **5 active draws** per organizer; they expire on their own.
 - **Nostr (optional)**: participants with an npub also get a private NIP-17 message and can RSVP.
+- **Support**: Lightning tip button in the footer (opens the wallet and copies the address).
 - **Languages**: Spanish, Catalan and English. Participants see the organizer's language by default.
 - **Light / dark theme**, follows the system and can be toggled.
 - Single static `index.html`.
@@ -34,6 +36,16 @@ Optional [Nostr](https://nostr.com) integration for private delivery and RSVPs.
 4. Send each person their link and, separately, their PIN.
 
 Don't close the page until every link is sent: nothing is saved, so closing it means drawing again.
+
+### My draws (optional, Nostr)
+
+Sign in with a Nostr extension or a `bunker://` remote signer at the top of the page. Every draw is then saved to your relays, encrypted to your own key (NIP-44), so only you can read it. Each entry shows the date, number of people, RSVPs and days left, with **Open** and **Delete** actions.
+
+- **Open** restores the form and the results, so you can resend links and PINs or draw again. Drawing again replaces the same entry.
+- **Delete** blanks the entry and sends a NIP-09 deletion request for it and for its calendar event.
+- Up to 5 active draws at a time. Expired ones disappear automatically (NIP-40).
+
+Without signing in, nothing is saved anywhere: close the page and the draw is gone (the links you sent keep working).
 
 ### Participant (`/#<payload>`)
 
@@ -51,6 +63,7 @@ Shows the event and the list of RSVPs. Participants sign in with their Nostr acc
 | Where the data lives | In the URL fragment (`#…`), which browsers never send to the server |
 | PIN | 4 random digits (`crypto.getRandomValues`), sent separately from the link |
 | Nostr assignment | NIP-17 private message (NIP-44 encryption + NIP-59 gift wrap): only the recipient can read it, and the sender and timestamp are hidden |
+| Saved draws | Kind `30078` (NIP-78), content NIP-44-encrypted to the organizer's own key, with NIP-40 expiration |
 | Public Nostr data | Event title, date and budget, plus the npubs of people who RSVP. Never participant names. |
 
 **Limitations**
@@ -68,11 +81,13 @@ Shows the event and the list of RSVPs. Participants sign in with their Nostr acc
 | Assignment | `14` rumor → `13` seal → `1059` gift wrap (NIP-17 / NIP-59) |
 | RSVP | `31925` (NIP-52) |
 | Expiry | `expiration` tag (NIP-40) on every event |
+| Saved draws | `30078` app data (NIP-78), tag `t: gift-roulette`, encrypted to self |
+| Deletion | `5` (NIP-09) for saved draws and their calendar event |
 | DM relays | Read from the recipient's `10050` list when available |
 
-**Organizer signers**: NIP-07 browser extension (Alby, nos2x…), NIP-46 remote signer (`bunker://`, e.g. nsec.app or Amber), or a temporary key (no account needed).
+**Organizer signers**: NIP-07 browser extension (Alby, nos2x…) or NIP-46 remote signer (`bunker://`, e.g. nsec.app or Amber). If you don't sign in but some participants have an npub, a throwaway key is used to send their messages.
 
-**Default relays**: `relay.damus.io`, `nos.lol`, `relay.primal.net` (editable).
+**Default relays**: `relay.damus.io`, `nos.lol`, `relay.primal.net` (editable under *Advanced options*).
 
 Some relays require NIP-42 authentication to read DMs. If the assignment doesn't show up on the event page, it is still in the participant's Nostr client (Amethyst, 0xchat…).
 
@@ -93,4 +108,4 @@ Loaded from CDNs, with no build step:
 
 ## Browser storage
 
-Only UI preferences are kept in `localStorage`: language, theme and last mode used. Participants and results are never stored.
+None. No cookies, no `localStorage`. Language follows the browser (or the organizer's, for participants), theme follows the system, and currency follows your region; all can be changed on the page.
