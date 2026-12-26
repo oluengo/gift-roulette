@@ -31,7 +31,7 @@ Optional [Nostr](https://nostr.com) integration for private delivery and RSVPs.
 ### Organizer (`/`)
 
 1. Pick a mode, then enter the event name, date, budget and, optionally, your phone for RSVPs.
-2. Add participants: name, optional phone, optional npub.
+2. Add participants: name plus a phone number, an npub or both (at least one is required).
 3. Add exclusions if needed and press **Draw names**.
 4. Send each person their link and, separately, their PIN.
 
@@ -90,6 +90,12 @@ Shows the event and the list of RSVPs. Participants sign in with their Nostr acc
 **Default relays**: `relay.damus.io`, `nos.lol`, `relay.primal.net` (editable under *Advanced options*).
 
 Some relays require NIP-42 authentication to read DMs. If the assignment doesn't show up on the event page, it is still in the participant's Nostr client (Amethyst, 0xchat…).
+
+## Support
+
+If Gift Roulette was useful to you, you can send a tip:
+
+- ⚡ Lightning: `oluengo@rizful.com`
 
 ## Deploy
 

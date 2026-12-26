@@ -81,6 +81,13 @@
   .btn:disabled{opacity:.6;transform:none;cursor:wait}
   .x{height:46px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:12px}
   .x:hover{color:var(--err);border-color:var(--err)}
+  input.need{border-color:var(--err);box-shadow:0 0 0 3px var(--err-bg)}
+  .howto{margin-top:30px;padding:18px 20px;border:1px dashed var(--line);border-radius:var(--r)}
+  .howto h3{font-family:var(--display);font-size:.95rem;margin:0 0 10px;color:var(--muted);font-weight:700}
+  .howto ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;counter-reset:h}
+  .howto li{counter-increment:h;display:flex;gap:10px;font-size:.88rem;color:var(--muted);line-height:1.4}
+  .howto li::before{content:counter(h);flex:none;width:22px;height:22px;border-radius:7px;background:var(--soft);color:var(--a2);font-weight:800;font-size:.78rem;display:grid;place-items:center}
+  @media (max-width:600px){.howto ol{grid-template-columns:1fr}}
   .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
   .msg{padding:11px 14px;border-radius:12px;margin-top:12px;font-size:.92rem}
   .msg.err{background:var(--err-bg);color:var(--err)} .msg.ok{background:var(--ok-bg);color:var(--ok)}
@@ -254,6 +261,11 @@
     <p class="hint hidden" id="panelBox" style="margin:0 0 12px"><span data-i18n="panel.label"></span> <a id="panelLink" target="_blank" rel="noopener" data-i18n="panel.open"></a> · <button class="btn small" id="copyPanel" data-i18n="btn.copyLink"></button></p>
     <table><tbody id="resBody"></tbody></table>
   </div>
+
+  <div class="howto">
+    <h3 data-i18n="how.title"></h3>
+    <ol><li data-i18n="how.1"></li><li data-i18n="how.2"></li><li data-i18n="how.3"></li><li data-i18n="how.4"></li></ol>
+  </div>
 </section>
 
 <!-- ================= PARTICIPANTE (enlace + PIN) ================= -->
@@ -338,18 +350,19 @@ const ITER = 250000;
 // ================= IDIOMAS =================
 const I18N = {
 es: {
+  "err.contact":"A {n} le falta un móvil o una npub para recibir su enlace.","how.title":"Cómo funciona","how.1":"Elige el modo y añade a cada persona con su móvil, su npub o ambos.","how.2":"Haz el sorteo: nadie ve el reparto, ni siquiera tú.","how.3":"Envía a cada uno su enlace y, en otro mensaje, su PIN.","how.4":"Cada cual abre su enlace, pone el PIN y descubre a quién le regala.",
   "foot.tip":"¿Te ha gustado? Apoya el proyecto",
   "my.title":"Mis sorteos","my.hint":"Entra con Nostr para guardar tus sorteos cifrados (solo tú puedes leerlos), retomarlos desde cualquier dispositivo y reenviar enlaces. Se borran solos al caducar.","my.ext":"Entrar con extensión","my.as":"{n}","my.logout":"Salir","my.empty":"No tienes sorteos activos.","my.count":"{n}/{max}","my.days":"caduca en {n} d","my.people":"{n} personas","my.open":"Abrir","my.del":"Borrar","my.sure":"¿Seguro?","my.loading":"Cargando tus sorteos…","my.limit":"Has llegado al máximo de {max} sorteos activos. Borra uno o espera a que caduque.","my.saved":"Guardado en «Mis sorteos» ✓","my.saveFail":"No se ha podido guardar en Nostr.","my.new":"+ Nuevo sorteo","my.deleted":"Sorteo borrado.","adv":"Opciones avanzadas (Nostr)","err.nostrHint":"Revisa la conexión o quita las npub.",
   "app.name":"Amigo invisible","org.title":"Haz el sorteo.","org.title2":"Guarda el secreto.",
   "org.sub":"Cada persona recibe su enlace privado. Nadie ve el reparto, ni siquiera tú. No se guarda nada en ningún servidor.",
   "mode.classic":"Clásico","mode.classic.d":"Un regalo de verdad, con presupuesto.",
   "mode.pongo":"Pongo","mode.pongo.d":"Lo más absurdo e inútil posible. Precio simbólico.",
-  "s.event":"Evento","f.title":"Nombre del evento","ph.title.classic":"Navidad 2026","ph.title.pongo":"Pongo navideño 2026",
+  "s.event":"Evento","f.title":"Nombre del evento","ph.title.classic":"Regalo","ph.title.pongo":"Pongo",
   "f.date":"Fecha del intercambio","f.budget.classic":"Presupuesto máximo","f.budget.pongo":"Precio simbólico",
   "f.orgPhone":"Tu móvil (para confirmar asistencia)","ph.optional":"Opcional","f.exp":"Caduca días después del evento (máx. 60)",
   "s.people":"Participantes","btn.addPerson":"+ Añadir persona",
-  "hint.people":"Cada persona recibe un <b>PIN aleatorio</b> que se envía en un mensaje aparte del enlace. Con móvil, podrás enviar ambos directamente por WhatsApp. Si añades su <b>npub</b>, además recibe la asignación por mensaje privado de Nostr (NIP-17).",
-  "ph.name":"Nombre","ph.phone":"Móvil","ph.npub":"npub (opcional)","remove":"Quitar","mutual":"Mutua",
+  "hint.people":"Cada persona recibe su enlace y, aparte, un <b>PIN aleatorio</b>. Con npub, además le llega por mensaje privado de Nostr.",
+  "ph.name":"Nombre","ph.phone":"Móvil","ph.npub":"o npub","remove":"Quitar","mutual":"Mutua",
   "s.excl":"Exclusiones","optional":"(opcional)","btn.addEx":"+ Añadir exclusión","hint.excl":"Ej.: parejas o convivientes que no deben tocarse entre sí.",
   
   
@@ -395,18 +408,19 @@ es: {
   "theme":"Cambiar tema"
 },
 en: {
+  "err.contact":"{n} needs a phone number or an npub to get their link.","how.title":"How it works","how.1":"Pick a mode and add everyone with their phone, their npub or both.","how.2":"Draw the names: nobody sees the pairings, not even you.","how.3":"Send each person their link and, in a separate message, their PIN.","how.4":"Everyone opens their link, enters the PIN and finds out who they're buying for.",
   "foot.tip":"Enjoyed it? Support the project",
   "my.title":"My draws","my.hint":"Sign in with Nostr to save your draws encrypted (only you can read them), pick them up from any device and resend links. They delete themselves when they expire.","my.ext":"Sign in with extension","my.as":"{n}","my.logout":"Sign out","my.empty":"No active draws.","my.count":"{n}/{max}","my.days":"expires in {n}d","my.people":"{n} people","my.open":"Open","my.del":"Delete","my.sure":"Sure?","my.loading":"Loading your draws…","my.limit":"You've reached the maximum of {max} active draws. Delete one or wait for it to expire.","my.saved":"Saved to “My draws” ✓","my.saveFail":"Couldn't save to Nostr.","my.new":"+ New draw","my.deleted":"Draw deleted.","adv":"Advanced options (Nostr)","err.nostrHint":"Check your connection or remove the npubs.",
   "app.name":"Secret Santa","org.title":"Draw the names.","org.title2":"Keep the secret.",
   "org.sub":"Everyone gets their own private link. Nobody sees the pairings, not even you. Nothing is stored on any server.",
   "mode.classic":"Classic","mode.classic.d":"A real gift, with a budget.",
   "mode.pongo":"Pongo","mode.pongo.d":"The most absurd, useless thing possible. Token price.",
-  "s.event":"Event","f.title":"Event name","ph.title.classic":"Christmas 2026","ph.title.pongo":"Pongo Christmas 2026",
+  "s.event":"Event","f.title":"Event name","ph.title.classic":"Gift","ph.title.pongo":"Pongo",
   "f.date":"Exchange date","f.budget.classic":"Maximum budget","f.budget.pongo":"Token price",
   "f.orgPhone":"Your phone (for RSVPs)","ph.optional":"Optional","f.exp":"Expires days after the event (max. 60)",
   "s.people":"Participants","btn.addPerson":"+ Add person",
-  "hint.people":"Everyone gets a <b>random PIN</b>, sent in a separate message from the link. With a phone number you can send both straight to WhatsApp. If you add their <b>npub</b>, they also get the assignment as a private Nostr message (NIP-17).",
-  "ph.name":"Name","ph.phone":"Phone","ph.npub":"npub (optional)","remove":"Remove","mutual":"Both ways",
+  "hint.people":"Everyone gets their link plus a separate <b>random PIN</b>. With an npub, it also arrives as a private Nostr message.",
+  "ph.name":"Name","ph.phone":"Phone","ph.npub":"or npub","remove":"Remove","mutual":"Both ways",
   "s.excl":"Exclusions","optional":"(optional)","btn.addEx":"+ Add exclusion","hint.excl":"E.g. couples or housemates who shouldn't draw each other.",
   
   
@@ -452,18 +466,19 @@ en: {
   "theme":"Toggle theme"
 },
 ca: {
+  "err.contact":"A {n} li falta un mòbil o una npub per rebre el seu enllaç.","how.title":"Com funciona","how.1":"Tria el mode i afegeix cada persona amb el seu mòbil, la seva npub o totes dues.","how.2":"Fes el sorteig: ningú no veu el repartiment, ni tan sols tu.","how.3":"Envia a cadascú el seu enllaç i, en un altre missatge, el seu PIN.","how.4":"Cadascú obre el seu enllaç, posa el PIN i descobreix a qui li regala.",
   "foot.tip":"T'ha agradat? Dona suport al projecte",
   "my.title":"Els meus sorteigs","my.hint":"Entra amb Nostr per desar els teus sorteigs xifrats (només tu els pots llegir), reprendre'ls des de qualsevol dispositiu i reenviar enllaços. S'esborren sols quan caduquen.","my.ext":"Entra amb extensió","my.as":"{n}","my.logout":"Surt","my.empty":"No tens cap sorteig actiu.","my.count":"{n}/{max}","my.days":"caduca en {n} d","my.people":"{n} persones","my.open":"Obre","my.del":"Esborra","my.sure":"Segur?","my.loading":"Carregant els teus sorteigs…","my.limit":"Has arribat al màxim de {max} sorteigs actius. Esborra'n un o espera que caduqui.","my.saved":"Desat a «Els meus sorteigs» ✓","my.saveFail":"No s'ha pogut desar a Nostr.","my.new":"+ Nou sorteig","my.deleted":"Sorteig esborrat.","adv":"Opcions avançades (Nostr)","err.nostrHint":"Revisa la connexió o treu les npub.",
   "app.name":"Amic invisible","org.title":"Fes el sorteig.","org.title2":"Guarda el secret.",
   "org.sub":"Cada persona rep el seu enllaç privat. Ningú no veu el repartiment, ni tan sols tu. No es desa res a cap servidor.",
   "mode.classic":"Clàssic","mode.classic.d":"Un regal de debò, amb pressupost.",
   "mode.pongo":"Pongo","mode.pongo.d":"El més absurd i inútil possible. Preu simbòlic.",
-  "s.event":"Esdeveniment","f.title":"Nom de l'esdeveniment","ph.title.classic":"Nadal 2026","ph.title.pongo":"Pongo de Nadal 2026",
+  "s.event":"Esdeveniment","f.title":"Nom de l'esdeveniment","ph.title.classic":"Regal","ph.title.pongo":"Pongo",
   "f.date":"Data de l'intercanvi","f.budget.classic":"Pressupost màxim","f.budget.pongo":"Preu simbòlic",
   "f.orgPhone":"El teu mòbil (per confirmar l'assistència)","ph.optional":"Opcional","f.exp":"Caduca dies després de l'esdeveniment (màx. 60)",
   "s.people":"Participants","btn.addPerson":"+ Afegeix persona",
-  "hint.people":"Cada persona rep un <b>PIN aleatori</b> que s'envia en un missatge a part de l'enllaç. Amb mòbil, podràs enviar-los tots dos directament per WhatsApp. Si afegeixes el seu <b>npub</b>, també rep l'assignació per missatge privat de Nostr (NIP-17).",
-  "ph.name":"Nom","ph.phone":"Mòbil","ph.npub":"npub (opcional)","remove":"Treu","mutual":"Mútua",
+  "hint.people":"Cada persona rep el seu enllaç i, a part, un <b>PIN aleatori</b>. Amb npub, també li arriba per missatge privat de Nostr.",
+  "ph.name":"Nom","ph.phone":"Mòbil","ph.npub":"o npub","remove":"Treu","mutual":"Mútua",
   "s.excl":"Exclusions","optional":"(opcional)","btn.addEx":"+ Afegeix exclusió","hint.excl":"Ex.: parelles o persones que viuen juntes i que no s'han de tocar entre si.",
   
   
@@ -729,6 +744,7 @@ function personRow(p = {}) {
   d.querySelector(".pn").value = p.name || ""; d.querySelector(".pp").value = p.phone || ""; d.querySelector(".pk").value = p.npub || "";
   d.querySelector("button").onclick = () => { d.remove(); refreshExSelects(); };
   d.querySelector(".pn").addEventListener("input", refreshExSelects);
+  d.addEventListener("input", () => d.querySelectorAll("input.need").forEach(i => i.classList.remove("need")));
   $("#people").appendChild(d); applyI18n();
 }
 const names = () => $$("#people .pn").map(i => i.value.trim());
@@ -886,7 +902,12 @@ async function doDraw() {
   if (rows.length < 3) return showDrawMsg("err.min3");
   const lower = rows.map(p => p.name.toLowerCase());
   if (new Set(lower).size !== lower.length) return showDrawMsg("err.dupe");
-  for (const p of rows) if (p.phone && digits(p.phone).length < 9) return showDrawMsg("err.phone", "err", {n: p.name});
+  $$("#people input.need").forEach(i => i.classList.remove("need"));
+  for (const p of rows) {
+    const row = $$("#people .row").find(r => r.querySelector(".pn").value.trim() === p.name);
+    if (p.phone && digits(p.phone).length < 9) { row.querySelector(".pp").classList.add("need"); return showDrawMsg("err.phone", "err", {n: p.name}); }
+    if (!p.phone && !p.npub) { row.querySelector(".pp").classList.add("need"); row.querySelector(".pk").classList.add("need"); return showDrawMsg("err.contact", "err", {n: p.name}); }
+  }
   const useNostr = rows.some(p => p.npub);
   if (useNostr) {
     try { await nt(); } catch { return showDrawMsg("err.lib"); }
