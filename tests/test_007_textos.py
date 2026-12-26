@@ -13,7 +13,7 @@ async def main():
         ok &= report("waNumber quita el 00 inicial", nums == ["34611000001", "34611000002", "34611000003", "447700900123"], str(nums))
         # 2) fecha pasada
         await fill_people(pg, PEOPLE); await pg.fill("#title", "Prueba"); await pg.fill("#date", "2020-01-01")
-        await pg.click("#draw"); await pg.wait_for_timeout(600); msg = await pg.inner_text("#drawMsg")
+        msg = await click_draw(pg)
         blocked = await pg.evaluate("document.querySelector('#results').classList.contains('hidden')")
         near = await pg.evaluate("(() => { const d = document.querySelector('#date'); const box = d.closest('div'); return box.innerText; })()")
         ok &= report("fecha pasada: no se sortea", blocked, msg)
@@ -23,7 +23,7 @@ async def main():
         nosess = await pg.inner_text("#results")
         ok &= report("sin sesión se avisa de no cerrar la página", "No cierres" in nosess)
         p2 = await ctx.new_page(); await p2.add_init_script(shim(SK_ORG)); await p2.goto(ctx.url)
-        await p2.click("#myExt"); await p2.wait_for_selector("#myList:not(.hidden) #myNew", timeout=20000)
+        await sign_in(p2); await p2.wait_for_selector("#myList:not(.hidden) #myNew", timeout=20000)
         await fill_people(p2, [(n, "61100000" + str(i), "") for i, (n, _, _) in enumerate(PEOPLE)])
         await p2.fill("#title", "Con sesión"); await p2.fill("#date", FUTURE); await click_draw(p2)
         sess = await p2.evaluate("document.querySelector('#results').innerText")

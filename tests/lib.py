@@ -90,10 +90,20 @@ async def fill_people(pg, people):
     for i, (n, ph, np) in enumerate(people):
         await rows.nth(i).locator(".pn").fill(n); await rows.nth(i).locator(".pp").fill(ph); await rows.nth(i).locator(".pk").fill(np)
 
+async def sign_in(pg):
+    """Opens the folded «My draws» panel and signs in with the fake extension."""
+    await pg.evaluate("document.querySelector('#mine').open = true")
+    await pg.locator("#myExt").wait_for(state="visible", timeout=5000)
+    await pg.click("#myExt")
+
+async def messages(pg):
+    """General message next to the button plus every visible field error."""
+    return await pg.evaluate("[document.querySelector('#drawMsg').textContent, ...[...document.querySelectorAll('.ferr:not(.hidden)')].map(e => e.textContent)].filter(Boolean).join(' | ')")
+
 async def click_draw(pg):
     await pg.click("#draw")
-    await pg.wait_for_function("!document.querySelector('#draw').disabled && document.querySelector('#drawMsg').textContent.length>0", timeout=90000)
-    return await pg.inner_text("#drawMsg")
+    await pg.wait_for_function("!document.querySelector('#draw').disabled && (document.querySelector('#drawMsg').textContent.length > 0 || document.querySelector('.ferr:not(.hidden)'))", timeout=90000)
+    return await messages(pg)
 
 async def reveal(ctx, url, pin):
     """Abre un enlace de participante con su PIN y devuelve el nombre asignado."""

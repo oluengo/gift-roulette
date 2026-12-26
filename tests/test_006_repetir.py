@@ -8,7 +8,7 @@ async def main():
     ok = True
     async with browser(8792) as ctx:
         pg = await ctx.new_page(); await pg.add_init_script(shim(SK_ORG)); await pg.goto(ctx.url)
-        await pg.click("#myExt"); await pg.wait_for_selector("#myList:not(.hidden) #myNew", timeout=20000)
+        await sign_in(pg); await pg.wait_for_selector("#myList:not(.hidden) #myNew", timeout=20000)
         await fill_people(pg, PEOPLE)
         await pg.fill("#title", "Prueba"); await pg.fill("#date", FUTURE)
         seen = []

@@ -7,6 +7,7 @@ Browser tests (Playwright, headless Chromium) against `index.html`, with an in-m
 | `test_005_exclusiones.py` | Exclusions survive renaming (200 draws), incomplete exclusions block the draw, duplicate names ignore case and extra spaces |
 | `test_006_repetir.py` | After drawing again six times, the Nostr event page shows the latest assignment |
 | `test_007_textos.py` | `00` phone prefix, past dates blocked next to the field, "don't close" only when not saved, accessible labels translated, no buttons inside links |
+| `test_009_diseno.py` | Layout: «My draws» folded and neutral, sign-in order (mobile Bunker first, extension only if present), full-width draw button, errors next to their field, tab icon and share preview |
 | `test_010_sorteo.py` | 3000 random draws (no self, exclusions respected, impossible ⇔ reported), no third-party requests, real CSP with and without Nostr, CSP hash up to date, Bitcoin tip, LICENSE |
 | `test_011_visto.py` | "Seen" badge: set only with the right PIN, live update, from the Nostr event page too, counted in "My draws", no names in public events |
 

@@ -35,13 +35,12 @@ async def main():
         await fill_people(pg, [("Ana", "611000001", ""), ("Bob", "611000002", ""), ("Carl", "611000003", "")])
         while await pg.locator("#people .row").count() > 3: await pg.locator("#people .row").last.locator(".x").click()
         await pg.click("#addEx"); await pg.select_option("#excl .ea", label="Ana"); await pg.select_option("#excl .eb", label="Bob")
-        await pg.click("#draw"); await pg.wait_for_timeout(600)
-        msg = await pg.inner_text("#drawMsg") + " " + await pg.evaluate("[...document.querySelectorAll('.ferr')].map(e=>e.textContent).join(' ')")
+        msg = await click_draw(pg)
         ok &= report("impossible exclusions: the page says so and does not draw",
                      await pg.evaluate("document.querySelector('#results').classList.contains('hidden')") and "posible" in msg, msg.strip())
         # full flow with Nostr, then check nothing was requested from third parties
         p2 = await ctx.new_page(); await p2.add_init_script(shim(SK_ORG)); await p2.goto(ctx.url)
-        await p2.click("#myExt"); await p2.wait_for_selector("#myList:not(.hidden) #myNew", timeout=20000)
+        await sign_in(p2); await p2.wait_for_selector("#myList:not(.hidden) #myNew", timeout=20000)
         await fill_people(p2, [("Ana", "611000001", NP_ANA), ("Bob", "611000002", ""), ("Carl", "611000003", ""), ("Dan", "611000004", "")])
         await p2.fill("#title", "CSP"); await p2.fill("#date", FUTURE); await click_draw(p2)
         name, pin, url = (await links(p2))[0]
@@ -60,7 +59,7 @@ async def main():
         org_err = []
         p4 = await ctx.strict.new_page(); await p4.add_init_script(shim(SK_ORG))
         p4.on("console", lambda m: ("Content Security Policy" in m.text or "Refused" in m.text) and org_err.append(m.text))
-        await p4.goto(ctx.url); await p4.click("#myExt"); await p4.wait_for_selector("#myList .item, #myList #myNew", timeout=20000)
+        await p4.goto(ctx.url); await p4.locator("#mine summary").click(); await p4.locator("#myExt").wait_for(state="visible"); await p4.click("#myExt"); await p4.wait_for_selector("#myList .item, #myList #myNew", timeout=20000)
         rows = p4.locator("#people .row")
         for i, (n, ph, np) in enumerate([("Ana", "611000001", NP_ANA), ("Bob", "611000002", ""), ("Carl", "611000003", ""), ("Dan", "611000004", "")]):
             await rows.nth(i).locator(".pn").fill(n); await rows.nth(i).locator(".pp").fill(ph); await rows.nth(i).locator(".pk").fill(np)

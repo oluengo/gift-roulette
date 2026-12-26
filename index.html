@@ -6,7 +6,17 @@
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
 <title>Amigo invisible</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-kVSzSpfHM0y+fRRRZDJMU7sRM3ovwHEE9xIboD/Q5vA=' chrome-extension: moz-extension:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' wss:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="description" content="Secret Santa in your browser: a private link and PIN for each person, Classic or Pongo mode, optional Nostr. No server, no sign-up.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gift Roulette · Secret Santa in your browser">
+<meta property="og:description" content="A private link and PIN for each person, Classic or Pongo mode, optional Nostr. No server, no sign-up.">
+<meta property="og:url" content="https://oluengo.github.io/gift-roulette/">
+<meta property="og:image" content="https://oluengo.github.io/gift-roulette/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-pExdD7MFWg7YGcMScHbhlooRXwh77E4e5HRLpYwhTo8=' chrome-extension: moz-extension:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' wss:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
   :root{
@@ -150,7 +160,17 @@
   ul.rsvp{list-style:none;padding:0;margin:0}
   ul.rsvp li{padding:9px 0;border-top:1px solid var(--line)}
   .foot{color:var(--muted);font-size:.82rem;text-align:center;margin-top:18px}
-  .mine-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  details.mine{padding:0}
+  details.mine summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;font-weight:600}
+  details.mine summary::-webkit-details-marker{display:none}
+  details.mine summary::after{content:"›";color:var(--muted);font-size:1.2rem;transition:transform .2s}
+  details.mine[open] summary::after{transform:rotate(90deg)}
+  details.mine .mine-t{font-family:var(--display);flex:1}
+  details.mine #mySum{font-size:.85rem;font-weight:500}
+  details.mine > :not(summary){margin-left:18px;margin-right:18px}
+  details.mine > #myMsg{padding-bottom:16px}
+  details.mine[open]{padding-bottom:4px}
+  .btn.block{width:100%}
   .item{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
   .item:first-child{border-top:0}
   .item.cur{background:var(--soft);margin:0 -12px;padding:12px;border-radius:12px;border-top-color:transparent}
@@ -203,22 +223,26 @@
     <p data-i18n="org.sub"></p>
   </div>
 
-  <div class="card" id="mine">
-    <div class="mine-head">
-      <h2 style="margin:0">🗂️ <span data-i18n="my.title"></span> <span class="opt" id="myCount"></span></h2>
-      <div class="meta" id="myUser" style="font-size:.85rem"></div>
-    </div>
+  <details class="card mine" id="mine">
+    <summary>
+      <span class="mine-t">🗂️ <span data-i18n="my.title"></span> <span class="opt" id="myCount"></span></span>
+      <span class="meta" id="mySum"></span>
+    </summary>
     <div id="myLogin">
-      <p class="hint" style="margin:8px 0 0" data-i18n="my.hint"></p>
-      <div class="actions">
-        <button class="btn primary" id="myExt" data-i18n="my.ext"></button>
+      <p class="hint" style="margin:10px 0 0" data-i18n="my.hint"></p>
+      <div class="actions signin">
+        <button class="btn" id="myExt" data-i18n="my.ext"></button>
         <button class="btn" id="myBunkerBtn">Bunker (NIP-46)</button>
       </div>
-      <div id="myBunkerBox" class="hidden money" style="margin-top:10px"><input id="myBunker" placeholder="bunker://…"><button class="btn primary" id="myBunkerGo" data-i18n="btn.connect"></button></div>
+      <div id="myBunkerBox" class="hidden" style="margin-top:10px">
+        <div class="money"><input id="myBunker" placeholder="bunker://…" autocapitalize="off" spellcheck="false"><button class="btn" id="myBunkerGo" data-i18n="btn.connect"></button></div>
+        <p class="hint" style="margin:6px 0 0" data-i18n="my.bunkerHint"></p>
+      </div>
     </div>
-    <div id="myList" class="hidden" style="margin-top:12px"></div>
+    <div class="meta hidden" id="myUser" style="font-size:.85rem;margin-top:10px"></div>
+    <div id="myList" class="hidden" style="margin-top:6px"></div>
     <div id="myMsg"></div>
-  </div>
+  </details>
 
   <div class="modes" role="radiogroup">
     <button class="mode" data-mode="classic" role="radio"><span class="em">🎁</span><b data-i18n="mode.classic">Clásico</b><span class="d" data-i18n="mode.classic.d"></span></button>
@@ -239,6 +263,7 @@
   <div class="card">
     <h2><span class="step">2</span><span data-i18n="s.people"></span></h2>
     <div id="people"></div>
+    <p class="ferr hidden" id="peopleErr" role="alert"></p>
     <div class="actions"><button class="btn" id="addPerson" data-i18n="btn.addPerson"></button></div>
     <p class="hint" data-i18n-html="hint.people"></p>
   </div>
@@ -246,6 +271,7 @@
   <div class="card">
     <h2><span class="step">3</span><span data-i18n="s.excl"></span> <span class="opt" data-i18n="optional"></span></h2>
     <div id="excl"></div>
+    <p class="ferr hidden" id="exclErr" role="alert"></p>
     <div class="actions"><button class="btn" id="addEx" data-i18n="btn.addEx"></button></div>
     <p class="hint" data-i18n="hint.excl"></p>
   </div>
@@ -258,7 +284,7 @@
     </div>
   </details>
 
-  <div class="actions"><button class="btn primary big" id="draw" data-i18n="btn.draw"></button></div>
+  <div class="actions"><button class="btn primary big block" id="draw" data-i18n="btn.draw"></button></div>
   <div id="drawMsg"></div>
 
   <div class="card hidden" id="results" style="margin-top:18px">
@@ -357,6 +383,7 @@ const ITER = 250000;
 // ================= IDIOMAS =================
 const I18N = {
 es: {
+  "my.signin":"Entrar con Nostr","my.bunkerHint":"Pega la URL bunker:// de tu firmante (Amber, nsec.app…).",
   "seen.yes":"Visto · {t}","seen.no":"Sin ver","seen.hint":"Cuando alguien abra su enlace con el PIN, verás «Visto» en su fila.","my.seen":"👀 {n}/{m}",
   "hint.noclose":"<b>No cierres esta página</b> hasta haberlos enviado todos: si la cierras, tendrás que repetir el sorteo.","err.exclIncomplete":"Hay una exclusión sin completar: elige dos personas distintas o quítala.","err.datePast":"Esta fecha ya ha pasado.","aria.lang":"Idioma","aria.cur":"Moneda",
   "err.contact":"A {n} le falta un móvil o una npub para recibir su enlace.","how.title":"Cómo funciona","how.1":"Elige el modo y añade a cada persona con su móvil, su npub o ambos.","how.2":"Haz el sorteo: el reparto no se muestra; tú tampoco lo ves si no abres los enlaces.","how.3":"Envía a cada uno su enlace y, en otro mensaje, su PIN.","how.4":"Cada cual abre su enlace, pone el PIN y descubre a quién le regala.",
@@ -417,6 +444,7 @@ es: {
   "theme":"Cambiar tema"
 },
 en: {
+  "my.signin":"Sign in with Nostr","my.bunkerHint":"Paste the bunker:// URL from your signer (Amber, nsec.app…).",
   "seen.yes":"Seen · {t}","seen.no":"Not seen yet","seen.hint":"When someone opens their link with the PIN, you'll see “Seen” on their row.","my.seen":"👀 {n}/{m}",
   "hint.noclose":"<b>Don't close this page</b> until you've sent them all: if you close it, you'll have to draw again.","err.exclIncomplete":"One exclusion is incomplete: pick two different people or remove it.","err.datePast":"That date has already passed.","aria.lang":"Language","aria.cur":"Currency",
   "err.contact":"{n} needs a phone number or an npub to get their link.","how.title":"How it works","how.1":"Pick a mode and add everyone with their phone, their npub or both.","how.2":"Draw the names: the pairings aren't shown, and you won't see them either unless you open the links.","how.3":"Send each person their link and, in a separate message, their PIN.","how.4":"Everyone opens their link, enters the PIN and finds out who they're buying for.",
@@ -477,6 +505,7 @@ en: {
   "theme":"Toggle theme"
 },
 ca: {
+  "my.signin":"Entra amb Nostr","my.bunkerHint":"Enganxa la URL bunker:// del teu signant (Amber, nsec.app…).",
   "seen.yes":"Vist · {t}","seen.no":"Sense veure","seen.hint":"Quan algú obri el seu enllaç amb el PIN, veuràs «Vist» a la seva fila.","my.seen":"👀 {n}/{m}",
   "hint.noclose":"<b>No tanquis aquesta pàgina</b> fins que els hagis enviat tots: si la tanques, hauràs de repetir el sorteig.","err.exclIncomplete":"Hi ha una exclusió sense completar: tria dues persones diferents o treu-la.","err.datePast":"Aquesta data ja ha passat.","aria.lang":"Idioma","aria.cur":"Moneda",
   "err.contact":"A {n} li falta un mòbil o una npub per rebre el seu enllaç.","how.title":"Com funciona","how.1":"Tria el mode i afegeix cada persona amb el seu mòbil, la seva npub o totes dues.","how.2":"Fes el sorteig: el repartiment no es mostra; tu tampoc el veus si no obres els enllaços.","how.3":"Envia a cadascú el seu enllaç i, en un altre missatge, el seu PIN.","how.4":"Cadascú obre el seu enllaç, posa el PIN i descobreix a qui li regala.",
@@ -829,6 +858,18 @@ function showDrawMsg(key, type = "err", vars = {}, extra = "") {
 }
 const myMsg = (key, type = "err") => { $("#myMsg").innerHTML = key ? `<div class="msg ${type}">${esc(t(key))}</div>` : ""; };
 
+// Ordena los botones de entrar: la extensión solo si el navegador la tiene; en móvil, Bunker primero.
+// Sin extensión, se enseña directamente el campo bunker://.
+const isMobile = () => matchMedia("(pointer: coarse)").matches;
+function arrangeSignin(ext, bunkerBtn, bunkerBox) {
+  const has = !!window.nostr;
+  ext.classList.toggle("hidden", !has);
+  bunkerBtn.classList.toggle("hidden", !has);
+  if (!has) bunkerBox.classList.remove("hidden");
+  if (has && isMobile()) ext.before(bunkerBtn); else ext.after(bunkerBtn);
+}
+const watchSignin = (...els) => { arrangeSignin(...els); setTimeout(() => arrangeSignin(...els), 900); }; // las extensiones se inyectan con retraso
+
 // ---------- Mis sorteos (guardados cifrados en Nostr, NIP-78 + NIP-44 a uno mismo) ----------
 async function connect(m) {
   myMsg("");
@@ -873,9 +914,11 @@ function renderMine(loading) {
   $("#myLogin").classList.toggle("hidden", on);
   $("#myList").classList.toggle("hidden", !on);
   $("#myCount").textContent = on && !loading ? t("my.count", {n: mine.length, max: MAX_ACTIVE}) : "";
+  $("#mySum").textContent = on ? session.name : t("my.signin");
+  $("#myUser").classList.toggle("hidden", !on);
   $("#myUser").innerHTML = on ? `${esc(session.name)} · <button class="linkbtn" id="myOut">${esc(t("my.logout"))}</button>` : "";
   if (!on) return;
-  $("#myOut").onclick = () => { session = null; mine = []; myMsg(""); renderMine(); };
+  $("#myOut").onclick = () => { session = null; mine = []; myMsg(""); renderMine(); arrangeSignin($("#myExt"), $("#myBunkerBtn"), $("#myBunkerBox")); };
   if (loading) { $("#myList").innerHTML = `<p class="meta">${esc(t("my.loading"))}</p>`; return; }
   const sorted = [...mine].sort((a, b) => (a.rec.date || "").localeCompare(b.rec.date || ""));
   $("#myList").innerHTML = (sorted.length ? sorted.map(x => {
@@ -951,11 +994,23 @@ function newDraw() {
 
 // ---------- Sorteo ----------
 const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
-function setDateErr(key) {
-  const e = $("#dateErr");
-  e.classList.toggle("hidden", !key); e.dataset.i18n = key || ""; e.textContent = key ? t(key) : "";
-  $("#date").classList.toggle("need", !!key);
+// Cada error va junto a su campo; lo general (Nostr, límite) sigue junto al botón
+const ERR_SLOT = { "err.min3": "#peopleErr", "err.dupe": "#peopleErr", "err.phone": "#peopleErr", "err.contact": "#peopleErr", "err.npub": "#peopleErr",
+  "err.exclIncomplete": "#exclErr", "err.impossible": "#exclErr", "err.datePast": "#dateErr", "err.dateNostr": "#dateErr" };
+let fieldErrs = {};       // slot -> {key, vars}
+function showFieldErr(key, vars = {}) {
+  const slot = ERR_SLOT[key];
+  if (!slot) return showDrawMsg(key, "err", vars);
+  fieldErrs[slot] = {key, vars}; paintFieldErrs();
+  const el = $(slot); el.scrollIntoView({behavior: "smooth", block: "center"});
+  if (slot === "#dateErr") $("#date").classList.add("need");
 }
+function clearFieldErrs() { fieldErrs = {}; paintFieldErrs(); $("#date").classList.remove("need"); }
+function paintFieldErrs() {
+  ["#peopleErr", "#exclErr", "#dateErr"].forEach(sl => { const e = fieldErrs[sl], el = $(sl);
+    el.classList.toggle("hidden", !e); el.textContent = e ? t(e.key, e.vars) : ""; });
+}
+function setDateErr(key) { if (key) showFieldErr(key); else { delete fieldErrs["#dateErr"]; paintFieldErrs(); $("#date").classList.remove("need"); } }
 // Lee el formulario. Devuelve {rows, forbidden, excl} o {err, vars} (y marca los campos que fallan)
 function readDraw() {
   $$("#people .need, #excl .need").forEach(i => i.classList.remove("need"));
@@ -989,25 +1044,27 @@ function readDraw() {
     if (both) forbidden.add(idx[b] + ">" + idx[a]);
   }
   const date = $("#date").value;
-  if (date && date < todayISO()) { setDateErr("err.datePast"); return {err: "err.datePast", field: true}; }
+  if (date && date < todayISO()) return {err: "err.datePast"};
   return {rows, forbidden, excl};
 }
 
 async function doDraw() {
   showDrawMsg("");
   if (session && !curId && mine.length >= MAX_ACTIVE) return showDrawMsg("my.limit", "err", {max: MAX_ACTIVE});
+  clearFieldErrs();
   const form = readDraw();
-  if (form.err) { if (form.field) { $("#date").scrollIntoView({behavior: "smooth", block: "center"}); return; } return showDrawMsg(form.err, "err", form.vars || {}); }
+  if (form.err) return showFieldErr(form.err, form.vars || {});
   const {rows, forbidden, excl} = form;
   const useNostr = rows.some(p => p.npub);
   if (useNostr) {
     try { await nt(); } catch { return showDrawMsg("err.lib"); }
-    for (const p of rows) if (p.npub) { try { p.pk = parsePubkey(p.npub); } catch { return showDrawMsg("err.npub", "err", {n: p.name}); } }
-    if (!$("#date").value) return showDrawMsg("err.dateNostr");
+    for (const p of rows) if (p.npub) { try { p.pk = parsePubkey(p.npub); } catch {
+      $$("#people .row").find(r => r.dataset.pid === p.pid).querySelector(".pk").classList.add("need"); return showFieldErr("err.npub", {n: p.name}); } }
+    if (!$("#date").value) return showFieldErr("err.dateNostr");
   }
 
   const res = drawPairs(rows.length, forbidden);
-  if (!res) return showDrawMsg("err.impossible");
+  if (!res) return showFieldErr("err.impossible");
 
   const title = $("#title").value.trim() || t("app.name");
   const date = $("#date").value;
@@ -1142,11 +1199,13 @@ function initOrg() {
   $("#currency").value = "SAT";
   $("#currency").onchange = () => $("#budget").placeholder = budgetPh();
   $("#myExt").onclick = () => connect("ext");
+  watchSignin($("#myExt"), $("#myBunkerBtn"), $("#myBunkerBox")); renderMine();
+  $("#mine").addEventListener("toggle", () => { if ($("#mine").open && !session) arrangeSignin($("#myExt"), $("#myBunkerBtn"), $("#myBunkerBox")); });
   $("#myBunkerBtn").onclick = () => $("#myBunkerBox").classList.toggle("hidden");
   $("#myBunkerGo").onclick = () => connect("bunker");
   $$(".mode").forEach(b => b.onclick = () => setMode(b.dataset.mode));
   setMode("classic");
-  onLang = () => { setMode(mode); renderResults(); renderMine(); if (drawMsg) showDrawMsg(drawMsg.key, drawMsg.type, drawMsg.vars, drawMsg.extra); };
+  onLang = () => { setMode(mode); renderResults(); renderMine(); paintFieldErrs(); if (drawMsg) showDrawMsg(drawMsg.key, drawMsg.type, drawMsg.vars, drawMsg.extra); };
 }
 
 // ================= MODO PARTICIPANTE =================
@@ -1298,6 +1357,7 @@ async function initEvent(naddr) {
   };
   $("#evExt").onclick = () => login("ext");
   $("#evBunkerBtn").onclick = () => $("#evBunkerBox").classList.toggle("hidden");
+  watchSignin($("#evExt"), $("#evBunkerBtn"), $("#evBunkerBox"));
   $("#evBunkerGo").onclick = () => login("bunker");
 }
 

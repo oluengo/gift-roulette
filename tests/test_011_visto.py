@@ -11,7 +11,7 @@ async def main():
     ok = True
     async with browser(8796) as ctx:
         pg = await ctx.new_page(); await pg.add_init_script(shim(SK_ORG)); await pg.goto(ctx.url)
-        await pg.click("#myExt"); await pg.wait_for_selector("#myList:not(.hidden) #myNew", timeout=20000)
+        await sign_in(pg); await pg.wait_for_selector("#myList:not(.hidden) #myNew", timeout=20000)
         await fill_people(pg, PEOPLE); await pg.fill("#title", "Visto"); await pg.fill("#date", FUTURE)
         await click_draw(pg)
         b0 = await seen_badges(pg)
@@ -35,7 +35,7 @@ async def main():
         ok &= report("Bob: visto desde la página del evento (Nostr)", "on" in (await seen_badges(pg))["Bob"])
         # otro dispositivo: «Mis sorteos» cuenta los vistos y la tabla los enseña al abrir
         p2 = await ctx.new_page(); await p2.add_init_script(shim(SK_ORG)); await p2.goto(ctx.url)
-        await p2.click("#myExt"); await p2.wait_for_selector("#myList .item", timeout=20000)
+        await sign_in(p2); await p2.wait_for_selector("#myList .item", timeout=20000)
         meta = await p2.inner_text("#myList .item .tx span")
         ok &= report("«Mis sorteos» enseña 👀 2/4", "👀 2/4" in meta, meta)
         await p2.click("#myList .item .op"); await p2.wait_for_selector("#results:not(.hidden)"); await p2.wait_for_timeout(1500)
