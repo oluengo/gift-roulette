@@ -13,8 +13,9 @@ Optional [Nostr](https://nostr.com) integration for private delivery and RSVPs.
 - **Two modes**
   - **Classic**: a real gift with a budget.
   - **Pongo**: the most absurd, useless gift possible, at a token price. Cheekier copy and its own colour palette.
-- **Private by design**: the organizer runs the draw but never sees the pairings.
+- **Private by design**: the pairings are never shown; the organizer only sees them by opening the participants' links.
 - **Link + PIN** for every participant: the assignment is encrypted inside the link itself; the PIN is random and sent in a separate message.
+- **"Seen" badge**: the organizer sees, live, who has already opened their link with the right PIN (also counted in *My draws*).
 - **WhatsApp shortcuts**: send the link and the PIN as two separate messages in one tap each.
 - **Budget currency**: ⚡ sats (default), ₿ BTC, € EUR, $ USD or £ GBP; amounts are shown in each participant's locale format.
 - **Exclusions**: couples or housemates who shouldn't draw each other (one-way or both ways).
@@ -64,11 +65,12 @@ Shows the event and the list of RSVPs. Participants sign in with their Nostr acc
 | PIN | 4 random digits (`crypto.getRandomValues`), sent separately from the link |
 | Nostr assignment | NIP-17 private message (NIP-44 encryption + NIP-59 gift wrap): only the recipient can read it, and the sender and timestamp are hidden |
 | Saved draws | Kind `30078` (NIP-78), content NIP-44-encrypted to the organizer's own key, with NIP-40 expiration |
+| "Seen" notice | Each link carries a one-time key; with the right PIN the page publishes an empty, expiring event signed with it. No names, nothing linking it to the draw; only the organizer knows whose key it is |
 | Public Nostr data | Event title, date and budget, plus the npubs of people who RSVP. Never participant names. |
 
 **Limitations**
 
-- The organizer runs the draw in their own browser. The pairings are never shown, but in theory they could be extracted. The trust model is the same as drawing names from a hat.
+- The organizer runs the draw in their own browser. The pairings are never shown, but the organizer holds every link and PIN, so they could open them. The trust model is the same as drawing names from a hat.
 - A 4-digit PIN stops casual snooping (for example a forwarded link). Someone with time and the link could try every combination.
 - Expiry is *soft*: the encrypted data stays in the link; the page simply stops revealing it.
 - NIP-40 expiration depends on each relay honouring it.
@@ -82,6 +84,8 @@ Shows the event and the list of RSVPs. Participants sign in with their Nostr acc
 | RSVP | `31925` (NIP-52) |
 | Expiry | `expiration` tag (NIP-40) on every event |
 | Saved draws | `30078` app data (NIP-78), tag `t: gift-roulette`, encrypted to self |
+| Seen | `30078` with `d: seen`, empty content, signed by the participant's one-time key |
+| Draw number | `draw` tag on the calendar event and on each assignment message; the event page shows only the current draw |
 | Deletion | `5` (NIP-09) for saved draws and their calendar event |
 | DM relays | Read from the recipient's `10050` list when available |
 
@@ -114,4 +118,4 @@ Loaded from CDNs, with no build step:
 
 ## Browser storage
 
-None. No cookies, no `localStorage`. Language follows the browser (or the organizer's, for participants), theme follows the system, and currency follows your region; all can be changed on the page.
+None. No cookies, no `localStorage`. Language follows the browser (or the organizer's, for participants), theme follows the system, and the currency defaults to sats; all can be changed on the page.

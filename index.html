@@ -81,7 +81,12 @@
   .btn:disabled{opacity:.6;transform:none;cursor:wait}
   .x{height:46px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:12px}
   .x:hover{color:var(--err);border-color:var(--err)}
-  input.need{border-color:var(--err);box-shadow:0 0 0 3px var(--err-bg)}
+  input.need,select.need{border-color:var(--err);box-shadow:0 0 0 3px var(--err-bg)}
+  .ferr{color:var(--err);font-size:.82rem;margin:6px 0 0}
+  .seen{display:inline-flex;align-items:center;gap:5px;font-size:.75rem;font-weight:600;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:2px;background:var(--field);color:var(--muted);border:1px solid var(--line)}
+  .seen.on{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+  .seen.on::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
+  a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
   .howto{margin-top:30px;padding:18px 20px;border:1px dashed var(--line);border-radius:var(--r)}
   .howto h3{font-family:var(--display);font-size:.95rem;margin:0 0 10px;color:var(--muted);font-weight:700}
   .howto ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;counter-reset:h}
@@ -185,7 +190,7 @@
 <header class="top">
   <div class="brand"><div class="logo" id="logo">🎁</div><span data-i18n="app.name">Amigo invisible</span></div>
   <div class="tools">
-    <div class="seg" role="group" aria-label="Idioma"><button data-lang="es">ES</button><button data-lang="ca">CA</button><button data-lang="en">EN</button></div>
+    <div class="seg" role="group" data-i18n-aria="aria.lang"><button data-lang="es">ES</button><button data-lang="ca">CA</button><button data-lang="en">EN</button></div>
     <button class="iconbtn" id="themeBtn" aria-label="Tema"></button>
   </div>
 </header>
@@ -223,8 +228,8 @@
     <h2><span class="step">1</span><span data-i18n="s.event"></span></h2>
     <div class="grid">
       <div><label for="title" data-i18n="f.title"></label><input id="title"></div>
-      <div><label for="date" data-i18n="f.date"></label><input id="date" type="date"></div>
-      <div><label for="budget" id="budgetLabel"></label><div class="money"><input id="budget" type="number" min="0" step="any" inputmode="decimal"><select id="currency" aria-label="Currency"><option value="SAT">⚡ sats</option><option value="BTC">₿ BTC</option><option value="EUR">€ EUR</option><option value="USD">$ USD</option><option value="GBP">£ GBP</option></select></div></div>
+      <div><label for="date" data-i18n="f.date"></label><input id="date" type="date" aria-describedby="dateErr"><p class="ferr hidden" id="dateErr" role="alert"></p></div>
+      <div><label for="budget" id="budgetLabel"></label><div class="money"><input id="budget" type="number" min="0" step="any" inputmode="decimal"><select id="currency" data-i18n-aria="aria.cur"><option value="SAT">⚡ sats</option><option value="BTC">₿ BTC</option><option value="EUR">€ EUR</option><option value="USD">$ USD</option><option value="GBP">£ GBP</option></select></div></div>
       <div><label for="orgPhone" data-i18n="f.orgPhone"></label><input id="orgPhone" type="tel" data-i18n-ph="ph.optional"></div>
       <div><label for="expDays" data-i18n="f.exp"></label><input id="expDays" type="number" min="1" max="60" value="60"></div>
     </div>
@@ -257,7 +262,8 @@
 
   <div class="card hidden" id="results" style="margin-top:18px">
     <h2><span class="step">✓</span><span data-i18n="s.results"></span></h2>
-    <p class="hint" style="margin:0 0 12px" data-i18n-html="hint.results"></p>
+    <p class="hint" style="margin:0 0 12px"><span data-i18n="hint.results"></span> <span id="noClose" data-i18n-html="hint.noclose"></span></p>
+    <p class="hint hidden" id="seenHint" style="margin:-4px 0 12px" data-i18n="seen.hint"></p>
     <p class="hint hidden" id="panelBox" style="margin:0 0 12px"><span data-i18n="panel.label"></span> <a id="panelLink" target="_blank" rel="noopener" data-i18n="panel.open"></a> · <button class="btn small" id="copyPanel" data-i18n="btn.copyLink"></button></p>
     <table><tbody id="resBody"></tbody></table>
   </div>
@@ -295,7 +301,7 @@
     <div id="pShow" class="hidden">
       <div class="chips" id="pInfo"></div>
       <div class="actions" style="justify-content:center">
-        <a id="confirm" class="hidden" target="_blank" rel="noopener"><button class="btn primary" data-i18n="btn.confirmWa"></button></a>
+        <a id="confirm" class="btn primary hidden" target="_blank" rel="noopener" data-i18n="btn.confirmWa"></a>
         <button class="btn" id="hide" data-i18n="btn.hide"></button>
       </div>
       <p class="hint" data-i18n="part.again"></p>
@@ -350,11 +356,13 @@ const ITER = 250000;
 // ================= IDIOMAS =================
 const I18N = {
 es: {
-  "err.contact":"A {n} le falta un móvil o una npub para recibir su enlace.","how.title":"Cómo funciona","how.1":"Elige el modo y añade a cada persona con su móvil, su npub o ambos.","how.2":"Haz el sorteo: nadie ve el reparto, ni siquiera tú.","how.3":"Envía a cada uno su enlace y, en otro mensaje, su PIN.","how.4":"Cada cual abre su enlace, pone el PIN y descubre a quién le regala.",
+  "seen.yes":"Visto · {t}","seen.no":"Sin ver","seen.hint":"Cuando alguien abra su enlace con el PIN, verás «Visto» en su fila.","my.seen":"👀 {n}/{m}",
+  "hint.noclose":"<b>No cierres esta página</b> hasta haberlos enviado todos: si la cierras, tendrás que repetir el sorteo.","err.exclIncomplete":"Hay una exclusión sin completar: elige dos personas distintas o quítala.","err.datePast":"Esta fecha ya ha pasado.","aria.lang":"Idioma","aria.cur":"Moneda",
+  "err.contact":"A {n} le falta un móvil o una npub para recibir su enlace.","how.title":"Cómo funciona","how.1":"Elige el modo y añade a cada persona con su móvil, su npub o ambos.","how.2":"Haz el sorteo: el reparto no se muestra; tú tampoco lo ves si no abres los enlaces.","how.3":"Envía a cada uno su enlace y, en otro mensaje, su PIN.","how.4":"Cada cual abre su enlace, pone el PIN y descubre a quién le regala.",
   "foot.tip":"¿Te ha gustado? Apoya el proyecto",
   "my.title":"Mis sorteos","my.hint":"Entra con Nostr para guardar tus sorteos cifrados (solo tú puedes leerlos), retomarlos desde cualquier dispositivo y reenviar enlaces. Se borran solos al caducar.","my.ext":"Entrar con extensión","my.as":"{n}","my.logout":"Salir","my.empty":"No tienes sorteos activos.","my.count":"{n}/{max}","my.days":"caduca en {n} d","my.people":"{n} personas","my.open":"Abrir","my.del":"Borrar","my.sure":"¿Seguro?","my.loading":"Cargando tus sorteos…","my.limit":"Has llegado al máximo de {max} sorteos activos. Borra uno o espera a que caduque.","my.saved":"Guardado en «Mis sorteos» ✓","my.saveFail":"No se ha podido guardar en Nostr.","my.new":"+ Nuevo sorteo","my.deleted":"Sorteo borrado.","adv":"Opciones avanzadas (Nostr)","err.nostrHint":"Revisa la conexión o quita las npub.",
   "app.name":"Amigo invisible","org.title":"Haz el sorteo.","org.title2":"Guarda el secreto.",
-  "org.sub":"Cada persona recibe su enlace privado. Nadie ve el reparto, ni siquiera tú. No se guarda nada en ningún servidor.",
+  "org.sub":"Cada persona recibe su enlace privado y el reparto no se muestra: tú tampoco lo ves si no abres los enlaces. No se guarda nada en ningún servidor.",
   "mode.classic":"Clásico","mode.classic.d":"Un regalo de verdad, con presupuesto.",
   "mode.pongo":"Pongo","mode.pongo.d":"Lo más absurdo e inútil posible. Precio simbólico.",
   "s.event":"Evento","f.title":"Nombre del evento","ph.title.classic":"Regalo","ph.title.pongo":"Pongo",
@@ -369,10 +377,10 @@ es: {
   "f.relays":"Relays (separados por comas)",
   "hint.nostr":"Se publica un evento de calendario público (NIP-52) con el título y la fecha, nunca con los nombres. Todo lleva caducidad NIP-40: los relays que la respetan lo borran pasada la fecha.",
   "btn.draw":"Hacer sorteo","btn.redraw":"Repetir sorteo","s.results":"Enlaces para enviar",
-  "hint.results":"No ves a quién le toca a quién. <b>No cierres esta página</b> hasta haberlos enviado todos: si la cierras, tendrás que repetir el sorteo.",
+  "hint.results":"El reparto no se muestra: tú tampoco lo ves si no abres los enlaces.",
   "panel.label":"Panel del evento en Nostr (confirmaciones):","panel.open":"abrir","btn.copyLink":"Copiar enlace",
   
-  "err.min3":"Hacen falta al menos 3 participantes.","err.dupe":"Hay nombres repetidos. Añade una inicial para distinguirlos.",
+  "err.min3":"Hacen falta al menos 3 participantes.","err.dupe":"Hay dos personas que se llaman «{n}». Añade una inicial para distinguirlas.",
   "err.phone":"El móvil de {n} parece incompleto.","err.lib":"No se ha podido cargar la librería de Nostr. Revisa la conexión.",
   "err.npub":"La npub de {n} no es válida.","err.dateNostr":"Para publicar en Nostr hace falta la fecha del intercambio.",
   "err.impossible":"Con esas exclusiones no hay ningún sorteo posible. Quita alguna.",
@@ -408,11 +416,13 @@ es: {
   "theme":"Cambiar tema"
 },
 en: {
-  "err.contact":"{n} needs a phone number or an npub to get their link.","how.title":"How it works","how.1":"Pick a mode and add everyone with their phone, their npub or both.","how.2":"Draw the names: nobody sees the pairings, not even you.","how.3":"Send each person their link and, in a separate message, their PIN.","how.4":"Everyone opens their link, enters the PIN and finds out who they're buying for.",
+  "seen.yes":"Seen · {t}","seen.no":"Not seen yet","seen.hint":"When someone opens their link with the PIN, you'll see “Seen” on their row.","my.seen":"👀 {n}/{m}",
+  "hint.noclose":"<b>Don't close this page</b> until you've sent them all: if you close it, you'll have to draw again.","err.exclIncomplete":"One exclusion is incomplete: pick two different people or remove it.","err.datePast":"That date has already passed.","aria.lang":"Language","aria.cur":"Currency",
+  "err.contact":"{n} needs a phone number or an npub to get their link.","how.title":"How it works","how.1":"Pick a mode and add everyone with their phone, their npub or both.","how.2":"Draw the names: the pairings aren't shown, and you won't see them either unless you open the links.","how.3":"Send each person their link and, in a separate message, their PIN.","how.4":"Everyone opens their link, enters the PIN and finds out who they're buying for.",
   "foot.tip":"Enjoyed it? Support the project",
   "my.title":"My draws","my.hint":"Sign in with Nostr to save your draws encrypted (only you can read them), pick them up from any device and resend links. They delete themselves when they expire.","my.ext":"Sign in with extension","my.as":"{n}","my.logout":"Sign out","my.empty":"No active draws.","my.count":"{n}/{max}","my.days":"expires in {n}d","my.people":"{n} people","my.open":"Open","my.del":"Delete","my.sure":"Sure?","my.loading":"Loading your draws…","my.limit":"You've reached the maximum of {max} active draws. Delete one or wait for it to expire.","my.saved":"Saved to “My draws” ✓","my.saveFail":"Couldn't save to Nostr.","my.new":"+ New draw","my.deleted":"Draw deleted.","adv":"Advanced options (Nostr)","err.nostrHint":"Check your connection or remove the npubs.",
   "app.name":"Secret Santa","org.title":"Draw the names.","org.title2":"Keep the secret.",
-  "org.sub":"Everyone gets their own private link. Nobody sees the pairings, not even you. Nothing is stored on any server.",
+  "org.sub":"Everyone gets their own private link and the pairings are never shown: you won't see them either unless you open the links. Nothing is stored on any server.",
   "mode.classic":"Classic","mode.classic.d":"A real gift, with a budget.",
   "mode.pongo":"Pongo","mode.pongo.d":"The most absurd, useless thing possible. Token price.",
   "s.event":"Event","f.title":"Event name","ph.title.classic":"Gift","ph.title.pongo":"Pongo",
@@ -427,10 +437,10 @@ en: {
   "f.relays":"Relays (comma-separated)",
   "hint.nostr":"A public calendar event (NIP-52) is published with the title and date, never the names. Everything carries a NIP-40 expiration: relays that honour it delete it after the date.",
   "btn.draw":"Draw names","btn.redraw":"Draw again","s.results":"Links to send",
-  "hint.results":"You can't see who got whom. <b>Don't close this page</b> until you've sent them all: if you close it, you'll have to draw again.",
+  "hint.results":"The pairings aren't shown: you won't see them either unless you open the links.",
   "panel.label":"Nostr event page (RSVPs):","panel.open":"open","btn.copyLink":"Copy link",
   
-  "err.min3":"You need at least 3 participants.","err.dupe":"There are duplicate names. Add an initial to tell them apart.",
+  "err.min3":"You need at least 3 participants.","err.dupe":"Two people are called “{n}”. Add an initial to tell them apart.",
   "err.phone":"{n}'s phone number looks incomplete.","err.lib":"Couldn't load the Nostr library. Check your connection.",
   "err.npub":"{n}'s npub isn't valid.","err.dateNostr":"Publishing to Nostr needs the exchange date.",
   "err.impossible":"With those exclusions no draw is possible. Remove one.",
@@ -466,11 +476,13 @@ en: {
   "theme":"Toggle theme"
 },
 ca: {
-  "err.contact":"A {n} li falta un mòbil o una npub per rebre el seu enllaç.","how.title":"Com funciona","how.1":"Tria el mode i afegeix cada persona amb el seu mòbil, la seva npub o totes dues.","how.2":"Fes el sorteig: ningú no veu el repartiment, ni tan sols tu.","how.3":"Envia a cadascú el seu enllaç i, en un altre missatge, el seu PIN.","how.4":"Cadascú obre el seu enllaç, posa el PIN i descobreix a qui li regala.",
+  "seen.yes":"Vist · {t}","seen.no":"Sense veure","seen.hint":"Quan algú obri el seu enllaç amb el PIN, veuràs «Vist» a la seva fila.","my.seen":"👀 {n}/{m}",
+  "hint.noclose":"<b>No tanquis aquesta pàgina</b> fins que els hagis enviat tots: si la tanques, hauràs de repetir el sorteig.","err.exclIncomplete":"Hi ha una exclusió sense completar: tria dues persones diferents o treu-la.","err.datePast":"Aquesta data ja ha passat.","aria.lang":"Idioma","aria.cur":"Moneda",
+  "err.contact":"A {n} li falta un mòbil o una npub per rebre el seu enllaç.","how.title":"Com funciona","how.1":"Tria el mode i afegeix cada persona amb el seu mòbil, la seva npub o totes dues.","how.2":"Fes el sorteig: el repartiment no es mostra; tu tampoc el veus si no obres els enllaços.","how.3":"Envia a cadascú el seu enllaç i, en un altre missatge, el seu PIN.","how.4":"Cadascú obre el seu enllaç, posa el PIN i descobreix a qui li regala.",
   "foot.tip":"T'ha agradat? Dona suport al projecte",
   "my.title":"Els meus sorteigs","my.hint":"Entra amb Nostr per desar els teus sorteigs xifrats (només tu els pots llegir), reprendre'ls des de qualsevol dispositiu i reenviar enllaços. S'esborren sols quan caduquen.","my.ext":"Entra amb extensió","my.as":"{n}","my.logout":"Surt","my.empty":"No tens cap sorteig actiu.","my.count":"{n}/{max}","my.days":"caduca en {n} d","my.people":"{n} persones","my.open":"Obre","my.del":"Esborra","my.sure":"Segur?","my.loading":"Carregant els teus sorteigs…","my.limit":"Has arribat al màxim de {max} sorteigs actius. Esborra'n un o espera que caduqui.","my.saved":"Desat a «Els meus sorteigs» ✓","my.saveFail":"No s'ha pogut desar a Nostr.","my.new":"+ Nou sorteig","my.deleted":"Sorteig esborrat.","adv":"Opcions avançades (Nostr)","err.nostrHint":"Revisa la connexió o treu les npub.",
   "app.name":"Amic invisible","org.title":"Fes el sorteig.","org.title2":"Guarda el secret.",
-  "org.sub":"Cada persona rep el seu enllaç privat. Ningú no veu el repartiment, ni tan sols tu. No es desa res a cap servidor.",
+  "org.sub":"Cada persona rep el seu enllaç privat i el repartiment no es mostra: tu tampoc el veus si no obres els enllaços. No es desa res a cap servidor.",
   "mode.classic":"Clàssic","mode.classic.d":"Un regal de debò, amb pressupost.",
   "mode.pongo":"Pongo","mode.pongo.d":"El més absurd i inútil possible. Preu simbòlic.",
   "s.event":"Esdeveniment","f.title":"Nom de l'esdeveniment","ph.title.classic":"Regal","ph.title.pongo":"Pongo",
@@ -485,10 +497,10 @@ ca: {
   "f.relays":"Relays (separats per comes)",
   "hint.nostr":"Es publica un esdeveniment de calendari públic (NIP-52) amb el títol i la data, mai amb els noms. Tot porta caducitat NIP-40: els relays que la respecten l'esborren passada la data.",
   "btn.draw":"Fes el sorteig","btn.redraw":"Repeteix el sorteig","s.results":"Enllaços per enviar",
-  "hint.results":"No veus a qui li toca qui. <b>No tanquis aquesta pàgina</b> fins que els hagis enviat tots: si la tanques, hauràs de repetir el sorteig.",
+  "hint.results":"El repartiment no es mostra: tu tampoc el veus si no obres els enllaços.",
   "panel.label":"Tauler de l'esdeveniment a Nostr (confirmacions):","panel.open":"obre","btn.copyLink":"Copia l'enllaç",
   
-  "err.min3":"Calen almenys 3 participants.","err.dupe":"Hi ha noms repetits. Afegeix una inicial per distingir-los.",
+  "err.min3":"Calen almenys 3 participants.","err.dupe":"Hi ha dues persones que es diuen «{n}». Afegeix una inicial per distingir-les.",
   "err.phone":"El mòbil de {n} sembla incomplet.","err.lib":"No s'ha pogut carregar la llibreria de Nostr. Revisa la connexió.",
   "err.npub":"L'npub de {n} no és vàlida.","err.dateNostr":"Per publicar a Nostr cal la data de l'intercanvi.",
   "err.impossible":"Amb aquestes exclusions no hi ha cap sorteig possible. Treu-ne alguna.",
@@ -535,6 +547,7 @@ function applyI18n() {
   $$("[data-i18n-html]").forEach(e => e.innerHTML = t(e.dataset.i18nHtml));
   $$("[data-i18n-ph]").forEach(e => e.placeholder = t(e.dataset.i18nPh));
   $$("[data-i18n-title]").forEach(e => e.title = t(e.dataset.i18nTitle));
+  $$("[data-i18n-aria]").forEach(e => e.setAttribute("aria-label", t(e.dataset.i18nAria)));
   $$(".seg button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
   $("#themeBtn").setAttribute("aria-label", t("theme"));
   document.title = t("app.name");
@@ -576,7 +589,8 @@ const unb64u = s => { s = s.replace(/-/g,"+").replace(/_/g,"/"); while (s.length
 const strToB64u = s => b64u(enc.encode(s));
 const b64uToStr = s => dec.decode(unb64u(s));
 const digits = s => (s || "").replace(/\D/g, "");
-const waNumber = s => { const d = digits(s); return d.length === 9 ? "34" + d : d; };
+// Número para wa.me: solo dígitos, sin el prefijo internacional 00; 9 cifras = móvil español sin prefijo
+const waNumber = s => { let d = digits(s); if (d.startsWith("00")) d = d.slice(2); return d.length === 9 ? "34" + d : d; };
 const randInt = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LOCALE = () => ({ca:"ca-ES",es:"es-ES",en:"en-GB"}[lang]);
@@ -653,6 +667,10 @@ function drawPairs(n, forbidden) {
   return bt(0) ? res : null;
 }
 
+const toHex = b => [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+const fromHex = h => Uint8Array.from(h.match(/../g).map(x => parseInt(x, 16)));
+const fmtWhen = ts => new Date(ts * 1000).toLocaleString(LOCALE(), {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
+
 // ================= NOSTR =================
 const NT_VER = "2.26.1";
 const LIB = `https://esm.sh/nostr-tools@${NT_VER}`, LIB46 = `https://esm.sh/nostr-tools@${NT_VER}/nip46`;
@@ -723,6 +741,33 @@ async function publish(relays, ev) {
   const r = await Promise.allSettled(pool.publish(relays, ev));
   return r.filter(x => x.status === "fulfilled").length;
 }
+// ---------- «Visto»: cada persona tiene una clave de un solo uso; al ver su resultado publica un aviso mínimo firmado con ella ----------
+// Kind 30078, d="seen", sin contenido ni nombres, con caducidad. Solo el organizador sabe de quién es cada clave.
+const SEEN_D = "seen";
+let seenAt = {};          // pubkey de la clave de «visto» -> created_at del aviso
+let seenSub = null;
+async function markSeen(skHex, relays, expMs) {
+  try {
+    await nt();
+    const ev = NT.finalizeEvent({ kind: K_APP, created_at: now(), content: "",
+      tags: [["d", SEEN_D], ["expiration", String(Math.floor(expMs / 1000))]] }, fromHex(skHex));
+    await publish(uniq([...(relays || []), ...DEFAULT_RELAYS]), ev);
+  } catch (e) { console.warn("seen", e); }
+}
+const noteSeen = e => { if (!seenAt[e.pubkey] || seenAt[e.pubkey] < e.created_at) { seenAt[e.pubkey] = e.created_at; return true; } return false; };
+async function fetchSeen(pks) {
+  if (!pks.length) return;
+  (await pool.querySync(relayList(), { kinds: [K_APP], authors: pks, "#d": [SEEN_D] }, { maxWait: 3000 })).forEach(noteSeen);
+}
+// Mientras se ven los resultados, escucha los avisos en directo
+function watchSeen() {
+  if (seenSub) { try { seenSub.close(); } catch {} seenSub = null; }
+  const pks = last ? last.out.map(p => p.seenPk).filter(Boolean) : [];
+  if (!pks.length || !pool) return;
+  seenSub = pool.subscribeMany(relayList(), { kinds: [K_APP], authors: pks, "#d": [SEEN_D] },
+    { onevent: e => { if (noteSeen(e)) { renderResults(); renderMine(); } } });
+}
+
 function relayList() {
   const r = $("#relays").value.split(/[\s,]+/).map(s => s.trim()).filter(s => /^wss?:\/\//.test(s));
   return r.length ? uniq(r) : DEFAULT_RELAYS;
@@ -733,12 +778,14 @@ const MAX_ACTIVE = 5, K_APP = 30078, APP_T = "gift-roulette";
 let last = null;          // sorteo mostrado {out, title, panel}
 let session = null;       // organizador conectado a Nostr {signer, pk, name}
 let mine = [];            // sorteos guardados activos [{id, rec, rsvp}]
-let curId = null, curEvD = null; // sorteo abierto (para guardar/repetir sobre el mismo)
+let curId = null, curEvD = null, curN = 0; // sorteo abierto (para guardar/repetir sobre el mismo) y número de sorteo
+let pidSeq = 0;           // id interno de cada fila de participante (las exclusiones apuntan a él, no al nombre)
+const normName = s => (s || "").trim().replace(/\s+/g, " ");
 const newId = () => b64u(crypto.getRandomValues(new Uint8Array(9)));
 
 function personRow(p = {}) {
   const d = document.createElement("div");
-  d.className = "row p";
+  d.className = "row p"; d.dataset.pid = "p" + (++pidSeq);
   d.innerHTML = `<input class="pn" data-i18n-ph="ph.name"><input class="pp" type="tel" data-i18n-ph="ph.phone">
     <input class="pk" data-i18n-ph="ph.npub" autocapitalize="off" spellcheck="false"><button class="x" data-i18n-title="remove">✕</button>`;
   d.querySelector(".pn").value = p.name || ""; d.querySelector(".pp").value = p.phone || ""; d.querySelector(".pk").value = p.npub || "";
@@ -747,7 +794,8 @@ function personRow(p = {}) {
   d.addEventListener("input", () => d.querySelectorAll("input.need").forEach(i => i.classList.remove("need")));
   $("#people").appendChild(d); applyI18n();
 }
-const names = () => $$("#people .pn").map(i => i.value.trim());
+// [{pid, name}] de las filas con nombre, en orden
+const people = () => $$("#people .row").map(r => ({pid: r.dataset.pid, name: normName(r.querySelector(".pn").value)})).filter(p => p.name);
 function exRow(x) {
   const d = document.createElement("div");
   d.className = "row ex";
@@ -755,15 +803,21 @@ function exRow(x) {
     <label class="chk"><input type="checkbox" class="em" checked> <span data-i18n="mutual"></span></label>
     <button class="x" data-i18n-title="remove">✕</button>`;
   d.querySelector("button").onclick = () => d.remove();
+  d.addEventListener("change", () => d.querySelectorAll(".need").forEach(e => e.classList.remove("need")));
   $("#excl").appendChild(d); refreshExSelects(); applyI18n();
-  if (x) { d.querySelector(".ea").value = x[0]; d.querySelector(".eb").value = x[1]; d.querySelector(".em").checked = !!x[2]; }
+  // x = [nombreA, nombreB, mutua] (formato guardado): se traduce a la fila de cada nombre
+  if (x) {
+    const pidOf = n => (people().find(p => p.name.toLowerCase() === normName(n).toLowerCase()) || {}).pid || "";
+    d.querySelector(".ea").value = pidOf(x[0]); d.querySelector(".eb").value = pidOf(x[1]); d.querySelector(".em").checked = !!x[2];
+  }
 }
+// Rehace las listas con los nombres actuales; lo elegido se conserva porque el valor es el id de la fila
 function refreshExSelects() {
-  const list = names().filter(Boolean);
+  const list = people();
   $$("#excl select").forEach(sel => {
     const cur = sel.value;
-    sel.innerHTML = `<option value="">—</option>` + list.map(n => `<option>${esc(n)}</option>`).join("");
-    if (list.includes(cur)) sel.value = cur;
+    sel.innerHTML = `<option value="">—</option>` + list.map(p => `<option value="${p.pid}">${esc(p.name)}</option>`).join("");
+    if (list.some(p => p.pid === cur)) sel.value = cur;
   });
 }
 let drawMsg = null;
@@ -801,7 +855,7 @@ async function loadMine() {
     try { list.push({ id: tag(e, "d"), rec: JSON.parse(await session.signer.dec(session.pk, e.content)) }); } catch {}
   }
   mine = list;
-  await loadRsvpCounts();
+  await Promise.all([loadRsvpCounts(), fetchSeen(list.flatMap(x => x.rec.people.map(p => p.seenPk).filter(Boolean)))]);
   renderMine();
 }
 async function loadRsvpCounts() {
@@ -824,7 +878,8 @@ function renderMine(loading) {
   const sorted = [...mine].sort((a, b) => (a.rec.date || "").localeCompare(b.rec.date || ""));
   $("#myList").innerHTML = (sorted.length ? sorted.map(x => {
     const r = x.rec, left = Math.max(0, Math.ceil((r.exp - Date.now()) / 86400000));
-    const meta = [r.date && fmtDate(r.date), t("my.people", {n: r.people.length}), x.rsvp ? `✅ ${x.rsvp}` : "", t("my.days", {n: left})].filter(Boolean).join(" · ");
+    const withKey = r.people.filter(p => p.seenPk), seenN = withKey.filter(p => seenAt[p.seenPk]).length;
+    const meta = [r.date && fmtDate(r.date), t("my.people", {n: r.people.length}), withKey.length ? t("my.seen", {n: seenN, m: withKey.length}) : "", x.rsvp ? `✅ ${x.rsvp}` : "", t("my.days", {n: left})].filter(Boolean).join(" · ");
     return `<div class="item${x.id === curId ? " cur" : ""}" data-id="${esc(x.id)}">
       <span class="em">${r.mode === "pongo" ? "😈" : "🎁"}</span>
       <div class="tx"><b>${esc(r.title)}</b><span>${esc(meta)}</span></div>
@@ -873,15 +928,15 @@ function fillForm(r) {
   (r.excl || []).forEach(e => exRow(e));
 }
 function openDraw(x) {
-  curId = x.id; curEvD = x.rec.evd || null;
+  curId = x.id; curEvD = x.rec.evd || null; curN = x.rec.n || 1;
   fillForm(x.rec);
-  last = { out: x.rec.people, title: x.rec.title, panel: x.rec.panel };
+  last = { out: x.rec.people, title: x.rec.title, panel: x.rec.panel, saved: true };
   $("#draw").dataset.i18n = "btn.redraw"; $("#draw").textContent = t("btn.redraw");
-  showDrawMsg(""); renderResults(); renderMine();
+  showDrawMsg(""); renderResults(); renderMine(); watchSeen();
   $("#results").scrollIntoView({behavior: "smooth"});
 }
 function newDraw() {
-  curId = null; curEvD = null; last = null;
+  curId = null; curEvD = null; curN = 0; last = null; setDateErr(""); watchSeen();
   ["#title", "#date", "#budget", "#orgPhone"].forEach(s => $(s).value = "");
   $("#expDays").value = 60;
   $("#people").innerHTML = ""; $("#excl").innerHTML = "";
@@ -893,21 +948,55 @@ function newDraw() {
 }
 
 // ---------- Sorteo ----------
+const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+function setDateErr(key) {
+  const e = $("#dateErr");
+  e.classList.toggle("hidden", !key); e.dataset.i18n = key || ""; e.textContent = key ? t(key) : "";
+  $("#date").classList.toggle("need", !!key);
+}
+// Lee el formulario. Devuelve {rows, forbidden, excl} o {err, vars} (y marca los campos que fallan)
+function readDraw() {
+  $$("#people .need, #excl .need").forEach(i => i.classList.remove("need"));
+  setDateErr("");
+  const rowEls = $$("#people .row").filter(r => normName(r.querySelector(".pn").value));
+  const rows = rowEls.map(r => ({ pid: r.dataset.pid, name: normName(r.querySelector(".pn").value),
+    phone: r.querySelector(".pp").value.trim(), npub: r.querySelector(".pk").value.trim() }));
+  if (rows.length < 3) return {err: "err.min3"};
+  const seen = {};
+  for (let i = 0; i < rows.length; i++) {
+    const k = rows[i].name.toLowerCase();
+    if (k in seen) { [seen[k], i].forEach(j => rowEls[j].querySelector(".pn").classList.add("need")); return {err: "err.dupe", vars: {n: rows[i].name}}; }
+    seen[k] = i;
+  }
+  for (let i = 0; i < rows.length; i++) {
+    const p = rows[i], el = rowEls[i];
+    if (p.phone && digits(p.phone).length < 9) { el.querySelector(".pp").classList.add("need"); return {err: "err.phone", vars: {n: p.name}}; }
+    if (!p.phone && !p.npub) { el.querySelector(".pp").classList.add("need"); el.querySelector(".pk").classList.add("need"); return {err: "err.contact", vars: {n: p.name}}; }
+  }
+  const idx = Object.fromEntries(rows.map((p, i) => [p.pid, i]));
+  const forbidden = new Set(), excl = [];
+  for (const r of $$("#excl .row")) {
+    const ea = r.querySelector(".ea"), eb = r.querySelector(".eb"), a = ea.value, b = eb.value, both = r.querySelector(".em").checked;
+    if (!a && !b) continue;                                   // fila vacía: se ignora
+    if (!(a in idx) || !(b in idx) || a === b) {              // incompleta o la misma persona: no se sortea
+      [ea, eb].forEach(e => { if (!(e.value in idx) || a === b) e.classList.add("need"); });
+      return {err: "err.exclIncomplete"};
+    }
+    excl.push([rows[idx[a]].name, rows[idx[b]].name, both]);
+    forbidden.add(idx[a] + ">" + idx[b]);
+    if (both) forbidden.add(idx[b] + ">" + idx[a]);
+  }
+  const date = $("#date").value;
+  if (date && date < todayISO()) { setDateErr("err.datePast"); return {err: "err.datePast", field: true}; }
+  return {rows, forbidden, excl};
+}
+
 async function doDraw() {
   showDrawMsg("");
   if (session && !curId && mine.length >= MAX_ACTIVE) return showDrawMsg("my.limit", "err", {max: MAX_ACTIVE});
-  const rows = $$("#people .row").map(r => ({
-    name: r.querySelector(".pn").value.trim(), phone: r.querySelector(".pp").value.trim(), npub: r.querySelector(".pk").value.trim()
-  })).filter(p => p.name);
-  if (rows.length < 3) return showDrawMsg("err.min3");
-  const lower = rows.map(p => p.name.toLowerCase());
-  if (new Set(lower).size !== lower.length) return showDrawMsg("err.dupe");
-  $$("#people input.need").forEach(i => i.classList.remove("need"));
-  for (const p of rows) {
-    const row = $$("#people .row").find(r => r.querySelector(".pn").value.trim() === p.name);
-    if (p.phone && digits(p.phone).length < 9) { row.querySelector(".pp").classList.add("need"); return showDrawMsg("err.phone", "err", {n: p.name}); }
-    if (!p.phone && !p.npub) { row.querySelector(".pp").classList.add("need"); row.querySelector(".pk").classList.add("need"); return showDrawMsg("err.contact", "err", {n: p.name}); }
-  }
+  const form = readDraw();
+  if (form.err) { if (form.field) { $("#date").scrollIntoView({behavior: "smooth", block: "center"}); return; } return showDrawMsg(form.err, "err", form.vars || {}); }
+  const {rows, forbidden, excl} = form;
   const useNostr = rows.some(p => p.npub);
   if (useNostr) {
     try { await nt(); } catch { return showDrawMsg("err.lib"); }
@@ -915,15 +1004,6 @@ async function doDraw() {
     if (!$("#date").value) return showDrawMsg("err.dateNostr");
   }
 
-  const idx = Object.fromEntries(rows.map((p, i) => [p.name, i]));
-  const forbidden = new Set(), excl = [];
-  $$("#excl .row").forEach(r => {
-    const a = r.querySelector(".ea").value, b = r.querySelector(".eb").value, both = r.querySelector(".em").checked;
-    if (!a || !b || a === b || !(a in idx) || !(b in idx)) return;
-    excl.push([a, b, both]);
-    forbidden.add(idx[a] + ">" + idx[b]);
-    if (both) forbidden.add(idx[b] + ">" + idx[a]);
-  });
   const res = drawPairs(rows.length, forbidden);
   if (!res) return showDrawMsg("err.impossible");
 
@@ -938,6 +1018,7 @@ async function doDraw() {
   const btn = $("#draw"); btn.disabled = true;
   const base = location.href.split("#")[0];
   let nostr = null, saved = "";
+  const drawN = curN + 1;                                     // cada repetición del mismo sorteo lleva un número mayor
   try {
     // 1) Evento público de calendario (sin nombres), solo si alguien tiene npub
     if (useNostr) {
@@ -948,24 +1029,29 @@ async function doDraw() {
       const d = (session && curEvD) || newId();
       btn.textContent = t("st.publishing");
       const ev = await signer.signEvent({ kind: K_CAL, created_at: now(), content: money ? tm("ev.budget", {b: money}) : "",
-        tags: [["d", d], ["title", title], ["start", date], ["t", "amigoinvisible"], ["t", mode], ["expiration", String(expSec)]] });
+        tags: [["d", d], ["title", title], ["start", date], ["t", "amigoinvisible"], ["t", mode], ["draw", String(drawN)], ["expiration", String(expSec)]] });
       if (!(await publish(relays, ev))) throw new Error(t("err.noRelay"));
       const coord = `${K_CAL}:${orgPk}:${d}`;
       const naddr = NT.nip19.naddrEncode({ kind: K_CAL, pubkey: orgPk, identifier: d, relays: relays.slice(0, 3) });
       nostr = { signer, orgPk, relays, coord, naddr, d, panel: base + "#n=" + naddr };
     }
-    // 2) Enlaces cifrados con PIN aleatorio (para todos)
+    // 2) Enlaces cifrados con PIN aleatorio (para todos), con su clave de «visto» si la librería de Nostr carga
     btn.textContent = t("st.links");
+    let seenOK = true; try { await nt(); } catch { seenOK = false; }
+    const seenRelays = relayList().slice(0, 3);
     const out = [];
     for (let i = 0; i < rows.length; i++) {
       const p = rows[i];
       const pin = String(randInt(10000)).padStart(4, "0");
-      const secret = await encryptFor(pin, {r: rows[res[i]].name, d: date, b: budget, c: cur, o: orgPhone, e: exp, n: nostr ? nostr.naddr : ""});
+      const ssk = seenOK ? NT.generateSecretKey() : null;
+      const secret = await encryptFor(pin, {r: rows[res[i]].name, d: date, b: budget, c: cur, o: orgPhone, e: exp, n: nostr ? nostr.naddr : "",
+        ...(ssk ? {k: toHex(ssk), rl: seenRelays} : {})});
       const payload = {v:1, g:p.name, t:title, e:exp, m:mode, l:lang, ...secret};
-      out.push({...p, pin, url: base + "#" + strToB64u(JSON.stringify(payload))});
+      out.push({...p, pin, url: base + "#" + strToB64u(JSON.stringify(payload)), seenPk: ssk ? NT.getPublicKey(ssk) : "", _ssk: ssk ? toHex(ssk) : ""});
     }
-    last = {out, title, panel: nostr ? nostr.panel : ""};
-    renderResults();
+    curN = drawN;
+    last = {out, title, panel: nostr ? nostr.panel : "", saved: false};
+    renderResults(); watchSeen();
     // 3) Mensajes privados NIP-17 a quien tenga npub
     if (nostr) {
       btn.textContent = t("st.sending");
@@ -974,7 +1060,7 @@ async function doDraw() {
         try {
           const text = tm("msg.dm", {t: title, n: p.name, to}) + `\n📅 ${fmtDate(date)}` +
             (money ? `\n${tm("chip.budget", {b: money})}` : "") + `\n\n${t("msg.dmConfirm", {u: nostr.panel})}`;
-          const wrap = await giftWrap(nostr.signer, nostr.orgPk, p.pk, text, [["subject", title], ["a", nostr.coord], ["amigo", to]], expSec);
+          const wrap = await giftWrap(nostr.signer, nostr.orgPk, p.pk, text, [["subject", title], ["a", nostr.coord], ["draw", String(drawN)], ["amigo", to], ...(p._ssk ? [["seen", p._ssk, ...seenRelays]] : [])], expSec);
           const n = await publish(uniq([...(await dmRelays(p.pk, nostr.relays)), ...nostr.relays]), wrap);
           p.st = n ? {k: "nostr.sent", n, ok: true} : {k: "nostr.none", ok: false};
         } catch (e) { console.error(e); p.st = {k: "nostr.error", ok: false}; }
@@ -985,15 +1071,16 @@ async function doDraw() {
     if (session) {
       curId = curId || newId();
       curEvD = nostr ? nostr.d : null;
-      const rec = { v: 1, title, date, budget, cur, orgPhone, days, mode, exp, excl,
-        people: out.map(({name, phone, npub, pk, pin, url, st}) => ({name, phone, npub, pk, pin, url, st})),
+      const rec = { v: 1, n: drawN, title, date, budget, cur, orgPhone, days, mode, exp, excl,
+        people: out.map(({name, phone, npub, pk, pin, url, st, seenPk}) => ({name, phone, npub, pk, pin, url, st, seenPk})),
         panel: nostr ? nostr.panel : "", coord: nostr ? nostr.coord : "", evd: curEvD };
       const n = await saveRecord(rec, expSec).catch(() => 0);
       if (n) {
         const i = mine.findIndex(m => m.id === curId), item = { id: curId, rec, rsvp: 0 };
         i >= 0 ? (mine[i] = item) : mine.push(item);
-        saved = " " + t("my.saved");
+        saved = " " + t("my.saved"); last.saved = true;
       } else saved = " " + t("my.saveFail");
+      renderResults();
       renderMine();
     }
     showDrawMsg("ok.draw", "ok", {}, saved);
@@ -1016,6 +1103,8 @@ async function copy(text, b) {
 function renderResults() {
   if (!last) return;
   const {out, title, panel} = last;
+  $("#noClose").classList.toggle("hidden", !!last.saved);
+  $("#seenHint").classList.toggle("hidden", !out.some(p => p.seenPk));
   const tb = $("#resBody"); tb.innerHTML = "";
   $("#panelBox").classList.toggle("hidden", !panel);
   if (panel) { $("#panelLink").href = panel; $("#copyPanel").onclick = e => copy(panel, e.target); }
@@ -1025,11 +1114,12 @@ function renderResults() {
     const wa = num ? `https://wa.me/${num}?text=${encodeURIComponent(messageFor(p, title))}` : "";
     const waPin = num ? `https://wa.me/${num}?text=${encodeURIComponent(t("msg.pin", {p: p.pin}))}` : "";
     const st = p.pk ? (p.st ? `<div class="st ${p.st.ok ? "ok" : "err"}">${esc(t(p.st.k, {n: p.st.n}))}</div>` : `<div class="st">${esc(t("nostr.pending"))}</div>`) : "";
-    tr.innerHTML = `<td><b>${esc(p.name)}</b>${p.pk ? '<span class="tag">Nostr</span>' : ""}<br>
+    const seen = p.seenPk ? (seenAt[p.seenPk] ? `<span class="seen on">${esc(t("seen.yes", {t: fmtWhen(seenAt[p.seenPk])}))}</span>` : `<span class="seen">${esc(t("seen.no"))}</span>`) : "";
+    tr.innerHTML = `<td><b>${esc(p.name)}</b>${p.pk ? '<span class="tag">Nostr</span>' : ""}${seen}<br>
       <span class="meta">${t("res.pin")} <span class="pin">${p.pin}</span> ${esc(t("res.apart"))}</span>${st}</td>
       <td><div class="tc">
-        ${wa ? `<a href="${wa}" target="_blank" rel="noopener"><button class="btn small primary">${esc(t("btn.waLink"))}</button></a>
-                <a href="${waPin}" target="_blank" rel="noopener"><button class="btn small primary">${esc(t("btn.waPin"))}</button></a>` : ""}
+        ${wa ? `<a class="btn small primary" href="${wa}" target="_blank" rel="noopener">${esc(t("btn.waLink"))}</a>
+                <a class="btn small primary" href="${waPin}" target="_blank" rel="noopener">${esc(t("btn.waPin"))}</a>` : ""}
         <button class="btn small cm">${esc(t("btn.copyMsg"))}</button>
         <button class="btn small cp">${esc(t("btn.copyPin"))}</button>
       </div></td>`;
@@ -1092,6 +1182,7 @@ function initPart(hash) {
       $("#pTo").textContent = s.r;
       $("#confirm").classList.toggle("hidden", !s.o);
       if (s.n) { $("#pNostrLink").href = location.href.split("#")[0] + "#n=" + s.n; $("#pNostr").classList.remove("hidden"); }
+      if (s.k) markSeen(s.k, s.rl, p.e);
       paint();
       $("#pLock").classList.add("hidden");
       $("#part .reveal").classList.add("flipped");
@@ -1171,11 +1262,21 @@ async function initEvent(naddr) {
       const rel = uniq([...(await dmRelays(me, relays)), ...relays]);
       const wraps = await pool.querySync(rel, { kinds: [1059], "#p": [me], since: ev.created_at - 3 * 86400, until: ev.created_at + 3600 }, { maxWait: 5000 });
       let mine = null;
+      // Abre todos los mensajes de este sorteo y se queda con el actual: el del número de sorteo del evento
+      // (eventos antiguos sin número: el más reciente por la fecha interna, porque la del sobre es aleatoria)
+      const evDraw = tag(ev, "draw");
       for (const w of wraps) {
-        try { const r = await unwrap(signer, w); if (r.kind === 14 && r.pubkey === orgPk && tag(r, "a") === coord) { mine = r; break; } } catch {}
+        try {
+          const r = await unwrap(signer, w);
+          if (r.kind !== 14 || r.pubkey !== orgPk || tag(r, "a") !== coord) continue;
+          if (evDraw && tag(r, "draw") !== evDraw) continue;
+          if (!mine || r.created_at > mine.created_at) mine = r;
+        } catch {}
       }
       $("#evLogin").classList.add("hidden");
       if (!mine) { res.innerHTML = `<p class="meta">${esc(t("ev.noAssign"))}</p>`; return; }
+      const sk = mine.tags.find(x => x[0] === "seen");
+      if (sk && sk[1]) markSeen(sk[1], sk.slice(2), (exp || now() + 60 * 86400) * 1000);
       res.innerHTML = `<p class="to-label">${esc(tm("part.to"))}</p><div class="big gtext">${esc(tag(mine, "amigo") || "")}</div>
         <p class="tagline" style="margin:0 auto">${esc(tm("tag"))}</p>
         <div class="actions" style="justify-content:center"><button class="btn primary" id="rsvpBtn">${esc(t("ev.confirm"))}</button></div><div id="rsvpMsg"></div>`;
