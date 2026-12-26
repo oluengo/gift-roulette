@@ -5,7 +5,6 @@ from playwright.async_api import async_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.environ.get("GR_ROOT", os.path.dirname(HERE))   # folder with the index.html under test (default: repo root)
-VENDOR = os.environ.get("GR_VENDOR", os.path.join(HERE, "vendor"))   # nt.js / nt46.js bundles (see tests/README.md)
 SK_ANA = "33d5ce3c0d624dc907ac4122def38ef273208be8c40d241d125e247da3181897"
 NP_ANA = "npub12gzvftqmaqqtkt6gr7mzsle93mf5v02raaydq2vv9wl3hgf3pstqhsvqqu"
 NP_BEA = "npub162l89cr77aluje4f75kvy0na3zl4lmek2x7t0hmjz4v7e3xuyz0sdh8lgy"
@@ -14,7 +13,7 @@ FUTURE = "2030-01-15"
 
 def shim(sk):
     return """
-window.nostr = (()=>{ const L='https://esm.sh/nostr-tools@2.26.1'; const sk=Uint8Array.from('%s'.match(/../g).map(h=>parseInt(h,16)));
+window.nostr = (()=>{ const L='/vendor/nostr-tools.js'; const sk=Uint8Array.from('%s'.match(/../g).map(h=>parseInt(h,16)));
  const N=()=>import(L);
  return { getPublicKey: async()=> (await N()).getPublicKey(sk), signEvent: async e=>(await N()).finalizeEvent(e,sk),
   nip44:{ encrypt: async(pk,t)=>{const n=await N(); return n.nip44.encrypt(t,n.nip44.getConversationKey(sk,pk))},
@@ -55,9 +54,6 @@ class Relay:
                 self.subs = [x for x in self.subs if not (x[0] is ws and x[1] == msg[1])]
         ws.on_message(on)
 
-async def libroute(route):
-    f = "nt46.js" if route.request.url.endswith("/nip46") else "nt.js"
-    await route.fulfill(path=os.path.join(VENDOR, f), content_type="application/javascript", headers={"Access-Control-Allow-Origin": "*"})
 
 @asynccontextmanager
 async def browser(port=8790, root=None, locale="es-ES", viewport=None):
@@ -66,11 +62,20 @@ async def browser(port=8790, root=None, locale="es-ES", viewport=None):
     try:
         async with async_playwright() as p:
             b = await p.chromium.launch()
-            ctx = await b.new_context(locale=locale, viewport=viewport or {"width": 1100, "height": 900})
+            # bypass_csp: Playwright's own helpers evaluate strings, which the page's CSP forbids.
+            # ctx.strict is a second context with the real CSP, for checks that must honour it.
+            ctx = await b.new_context(locale=locale, viewport=viewport or {"width": 1100, "height": 900}, bypass_csp=True)
+            strict = await b.new_context(locale=locale)
             relay = Relay()
-            await ctx.route("https://esm.sh/**", libroute)
-            await ctx.route("https://cdn.jsdelivr.net/**", lambda r: r.abort())
+            external = []                      # any http(s) request outside localhost is blocked and recorded
+            async def block(route):
+                external.append(route.request.url); await route.abort()
+            await ctx.route(re.compile(r"^https?://(?!localhost[:/]).*"), block)
             await ctx.route_web_socket(re.compile(r"wss://.*"), relay.handler)
+            ctx.external = external
+            await strict.route(re.compile(r"^https?://(?!localhost[:/]).*"), block)
+            await strict.route_web_socket(re.compile(r"wss://.*"), relay.handler)
+            ctx.strict = strict
             ctx.url = f"http://localhost:{port}/index.html"
             ctx.relay = relay
             yield ctx

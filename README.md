@@ -22,7 +22,7 @@ Optional [Nostr](https://nostr.com) integration for private delivery and RSVPs.
 - **Expiry**: links stop revealing the result after the event date + N days (max. 60).
 - **My draws (Nostr)**: sign in with your npub to save your draws encrypted to yourself, reopen them from any device, resend links/PINs, see RSVPs and delete them. Max. **5 active draws** per organizer; they expire on their own.
 - **Nostr (optional)**: participants with an npub also get a private NIP-17 message and can RSVP.
-- **Support**: Lightning tip button in the footer (opens the wallet and copies the address).
+- **Support**: Lightning and Bitcoin tip buttons in the footer (open the wallet and copy the address).
 - **Languages**: Spanish, Catalan and English. Participants see the organizer's language by default.
 - **Light / dark theme**, follows the system and can be toggled.
 - Single static `index.html`.
@@ -100,6 +100,7 @@ Some relays require NIP-42 authentication to read DMs. If the assignment doesn't
 If Gift Roulette was useful to you, you can send a tip:
 
 - ⚡ Lightning: `oluengo@rizful.com`
+- ₿ Bitcoin: `bc1pnvdct6hfnh67p7dcg2e5mdveyz8jlxuzv4yflkxqccc72qkuc8ls8raspa`
 
 ## Deploy
 
@@ -111,10 +112,20 @@ Any static host works: Netlify, Cloudflare Pages, or even opening `index.html` l
 
 ## Dependencies
 
-Loaded from CDNs, with no build step:
+Everything is served from this repo: no CDNs, no build step for the page.
 
-- [`nostr-tools`](https://github.com/nbd-wtf/nostr-tools) 2.26.1 via esm.sh, loaded **only** when Nostr is used.
-- [Bricolage Grotesque](https://fontsource.org/fonts/bricolage-grotesque) via jsDelivr. If it fails to load, the system font is used.
+- [`nostr-tools`](https://github.com/nbd-wtf/nostr-tools) 2.26.1 (Unlicense), bundled in `vendor/` together with its NIP-46 module. How to rebuild: `vendor/README.md`.
+- [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (SIL OFL 1.1) in `fonts/`, latin and latin-ext only. If it fails to load, the system font is used.
+
+**Content Security Policy:** scripts only from the page itself (`'self'`) plus the SHA-256 hash of the inline script; WebSocket connections to relays (`wss:`); no third-party hosts. After editing the inline script, run `python3 tools/update-csp.py` to refresh the hash (the tests fail if it is stale).
+
+## Tests
+
+Browser tests with an in-memory Nostr relay live in `tests/` (see `tests/README.md`): the draw itself, exclusions, repeated draws, "Seen", texts and the CSP.
+
+## License
+
+[MIT](LICENSE). Vendored libraries and the font keep their own licences (see `vendor/README.md` and `fonts/OFL.txt`).
 
 ## Browser storage
 

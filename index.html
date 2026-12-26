@@ -6,7 +6,8 @@
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
 <title>Amigo invisible</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-kVSzSpfHM0y+fRRRZDJMU7sRM3ovwHEE9xIboD/Q5vA=' chrome-extension: moz-extension:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' wss:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
   :root{
     --bg:#f5f4f0; --card:rgba(255,255,255,.82); --solid:#fff; --text:#16161a; --muted:#6c6c78; --line:#e6e4de; --field:#fff;
@@ -673,7 +674,8 @@ const fmtWhen = ts => new Date(ts * 1000).toLocaleString(LOCALE(), {day: "numeri
 
 // ================= NOSTR =================
 const NT_VER = "2.26.1";
-const LIB = `https://esm.sh/nostr-tools@${NT_VER}`, LIB46 = `https://esm.sh/nostr-tools@${NT_VER}/nip46`;
+// Librería servida desde el propio repo (vendor/), sin CDN de terceros
+const LIB = "./vendor/nostr-tools.js", LIB46 = "./vendor/nostr-tools-nip46.js";
 const DEFAULT_RELAYS = ["wss://relay.damus.io", "wss://nos.lol", "wss://relay.primal.net"];
 const K_CAL = 31922, K_RSVP = 31925;
 let NT = null, pool = null;
@@ -1302,7 +1304,7 @@ async function initEvent(naddr) {
 // ================= APOYO (footer) =================
 // Pon aquí tus direcciones; si están vacías, el botón no se muestra.
 const LN_ADDRESS = "oluengo@rizful.com";
-const BTC_ADDRESS = "";  // p. ej. bc1q…
+const BTC_ADDRESS = "bc1pnvdct6hfnh67p7dcg2e5mdveyz8jlxuzv4yflkxqccc72qkuc8ls8raspa";
 function initSupport() {
   if (!LN_ADDRESS && !BTC_ADDRESS) $("#support [data-i18n='foot.tip']").classList.add("hidden");
   [["#tipLn", LN_ADDRESS, "lightning:"], ["#tipBtc", BTC_ADDRESS, "bitcoin:"]].forEach(([sel, addr, scheme]) => {
