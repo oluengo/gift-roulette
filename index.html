@@ -16,7 +16,7 @@
 <meta property="og:image" content="https://oluengo.github.io/gift-roulette/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-pExdD7MFWg7YGcMScHbhlooRXwh77E4e5HRLpYwhTo8=' chrome-extension: moz-extension:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' wss:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6om/4B06RD+Wej+YvObmD7yIQvXZc8+FYgEDoJDVIyA=' chrome-extension: moz-extension:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' wss:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
   :root{
@@ -390,7 +390,7 @@ es: {
   "foot.tip":"¿Te ha gustado? Apoya el proyecto",
   "my.title":"Mis sorteos","my.hint":"Entra con Nostr para guardar tus sorteos cifrados (solo tú puedes leerlos), retomarlos desde cualquier dispositivo y reenviar enlaces. Se borran solos al caducar.","my.ext":"Entrar con extensión","my.as":"{n}","my.logout":"Salir","my.empty":"No tienes sorteos activos.","my.count":"{n}/{max}","my.days":"caduca en {n} d","my.people":"{n} personas","my.open":"Abrir","my.del":"Borrar","my.sure":"¿Seguro?","my.loading":"Cargando tus sorteos…","my.limit":"Has llegado al máximo de {max} sorteos activos. Borra uno o espera a que caduque.","my.saved":"Guardado en «Mis sorteos» ✓","my.saveFail":"No se ha podido guardar en Nostr.","my.new":"+ Nuevo sorteo","my.deleted":"Sorteo borrado.","adv":"Opciones avanzadas (Nostr)","err.nostrHint":"Revisa la conexión o quita las npub.",
   "app.name":"Amigo invisible","org.title":"Haz el sorteo.","org.title2":"Guarda el secreto.",
-  "org.sub":"Cada persona recibe su enlace privado y el reparto no se muestra: tú tampoco lo ves si no abres los enlaces. No se guarda nada en ningún servidor.",
+  "org.sub":"Cada persona recibe su enlace privado y el reparto no se muestra: tú tampoco lo ves si no abres los enlaces. Sin servidor propio: el reparto va cifrado.",
   "mode.classic":"Clásico","mode.classic.d":"Un regalo de verdad, con presupuesto.",
   "mode.pongo":"Pongo","mode.pongo.d":"Lo más absurdo e inútil posible. Precio simbólico.",
   "s.event":"Evento","f.title":"Nombre del evento","ph.title.classic":"Regalo","ph.title.pongo":"Pongo",
@@ -431,7 +431,7 @@ es: {
   "tag.classic":"Piensa en algo que le haga ilusión de verdad.","tag.pongo":"Cuanto más inútil, mejor. Puntos extra si no sabe dónde ponerlo.",
   "sticker":"¿¿??","btn.confirmWa":"Confirmar asistencia por WhatsApp","btn.hide":"Ocultar",
   "part.again":"Puedes volver a abrir este enlace cuando quieras.","part.nostrQ":"¿Usas Nostr?","part.nostrLink":"Ver el evento y confirmar ahí",
-  "part.footer":"No se guarda nada en ningún servidor: la información va cifrada dentro de tu enlace.",
+  "part.footer":"El reparto va cifrado en tu enlace. Al abrirlo, quien organiza recibe un aviso de «visto», sin nombres.",
   "part.confirmTxt":"Confirmo mi asistencia al amigo invisible \"{t}\". — {n}",
   "ev.mine":"Tu amigo invisible","ev.loginHint":"Entra con tu cuenta de Nostr para ver tu asignación y confirmar asistencia.",
   "btn.ext":"Extensión (NIP-07)","btn.connect":"Conectar","ev.confirmed":"Confirmados",
@@ -451,7 +451,7 @@ en: {
   "foot.tip":"Enjoyed it? Support the project",
   "my.title":"My draws","my.hint":"Sign in with Nostr to save your draws encrypted (only you can read them), pick them up from any device and resend links. They delete themselves when they expire.","my.ext":"Sign in with extension","my.as":"{n}","my.logout":"Sign out","my.empty":"No active draws.","my.count":"{n}/{max}","my.days":"expires in {n}d","my.people":"{n} people","my.open":"Open","my.del":"Delete","my.sure":"Sure?","my.loading":"Loading your draws…","my.limit":"You've reached the maximum of {max} active draws. Delete one or wait for it to expire.","my.saved":"Saved to “My draws” ✓","my.saveFail":"Couldn't save to Nostr.","my.new":"+ New draw","my.deleted":"Draw deleted.","adv":"Advanced options (Nostr)","err.nostrHint":"Check your connection or remove the npubs.",
   "app.name":"Secret Santa","org.title":"Draw the names.","org.title2":"Keep the secret.",
-  "org.sub":"Everyone gets their own private link and the pairings are never shown: you won't see them either unless you open the links. Nothing is stored on any server.",
+  "org.sub":"Everyone gets their own private link and the pairings are never shown: you won't see them either unless you open the links. No server of our own: the draw is encrypted.",
   "mode.classic":"Classic","mode.classic.d":"A real gift, with a budget.",
   "mode.pongo":"Pongo","mode.pongo.d":"The most absurd, useless thing possible. Token price.",
   "s.event":"Event","f.title":"Event name","ph.title.classic":"Gift","ph.title.pongo":"Pongo",
@@ -492,7 +492,7 @@ en: {
   "tag.classic":"Think of something they'll genuinely love.","tag.pongo":"The more useless, the better. Bonus points if they have no idea where to put it.",
   "sticker":"??!","btn.confirmWa":"RSVP on WhatsApp","btn.hide":"Hide",
   "part.again":"You can open this link again whenever you like.","part.nostrQ":"On Nostr?","part.nostrLink":"See the event and RSVP there",
-  "part.footer":"Nothing is stored on any server: the information is encrypted inside your link.",
+  "part.footer":"The draw is encrypted in your link. When you open it, the organizer gets a “seen” notice, with no names.",
   "part.confirmTxt":"I'll be at the Secret Santa \"{t}\". — {n}",
   "ev.mine":"Your Secret Santa","ev.loginHint":"Sign in with your Nostr account to see your assignment and RSVP.",
   "btn.ext":"Extension (NIP-07)","btn.connect":"Connect","ev.confirmed":"Going",
@@ -512,7 +512,7 @@ ca: {
   "foot.tip":"T'ha agradat? Dona suport al projecte",
   "my.title":"Els meus sorteigs","my.hint":"Entra amb Nostr per desar els teus sorteigs xifrats (només tu els pots llegir), reprendre'ls des de qualsevol dispositiu i reenviar enllaços. S'esborren sols quan caduquen.","my.ext":"Entra amb extensió","my.as":"{n}","my.logout":"Surt","my.empty":"No tens cap sorteig actiu.","my.count":"{n}/{max}","my.days":"caduca en {n} d","my.people":"{n} persones","my.open":"Obre","my.del":"Esborra","my.sure":"Segur?","my.loading":"Carregant els teus sorteigs…","my.limit":"Has arribat al màxim de {max} sorteigs actius. Esborra'n un o espera que caduqui.","my.saved":"Desat a «Els meus sorteigs» ✓","my.saveFail":"No s'ha pogut desar a Nostr.","my.new":"+ Nou sorteig","my.deleted":"Sorteig esborrat.","adv":"Opcions avançades (Nostr)","err.nostrHint":"Revisa la connexió o treu les npub.",
   "app.name":"Amic invisible","org.title":"Fes el sorteig.","org.title2":"Guarda el secret.",
-  "org.sub":"Cada persona rep el seu enllaç privat i el repartiment no es mostra: tu tampoc el veus si no obres els enllaços. No es desa res a cap servidor.",
+  "org.sub":"Cada persona rep el seu enllaç privat i el repartiment no es mostra: tu tampoc el veus si no obres els enllaços. Sense servidor propi: el repartiment va xifrat.",
   "mode.classic":"Clàssic","mode.classic.d":"Un regal de debò, amb pressupost.",
   "mode.pongo":"Pongo","mode.pongo.d":"El més absurd i inútil possible. Preu simbòlic.",
   "s.event":"Esdeveniment","f.title":"Nom de l'esdeveniment","ph.title.classic":"Regal","ph.title.pongo":"Pongo",
@@ -553,7 +553,7 @@ ca: {
   "tag.classic":"Pensa en alguna cosa que li faci il·lusió de debò.","tag.pongo":"Com més inútil, millor. Punts extra si no sap on posar-ho.",
   "sticker":"¿¿??","btn.confirmWa":"Confirma l'assistència per WhatsApp","btn.hide":"Amaga",
   "part.again":"Pots tornar a obrir aquest enllaç quan vulguis.","part.nostrQ":"Fas servir Nostr?","part.nostrLink":"Mira l'esdeveniment i confirma-hi",
-  "part.footer":"No es desa res a cap servidor: la informació va xifrada dins del teu enllaç.",
+  "part.footer":"El repartiment va xifrat al teu enllaç. En obrir-lo, qui organitza rep un avís de «vist», sense noms.",
   "part.confirmTxt":"Confirmo la meva assistència a l'amic invisible \"{t}\". — {n}",
   "ev.mine":"El teu amic invisible","ev.loginHint":"Entra amb el teu compte de Nostr per veure la teva assignació i confirmar l'assistència.",
   "btn.ext":"Extensió (NIP-07)","btn.connect":"Connecta","ev.confirmed":"Confirmats",

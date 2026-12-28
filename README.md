@@ -46,7 +46,7 @@ Sign in with a Nostr extension or a `bunker://` remote signer at the top of the 
 - **Delete** blanks the entry and sends a NIP-09 deletion request for it and for its calendar event.
 - Up to 5 active draws at a time. Expired ones disappear automatically (NIP-40).
 
-Without signing in, nothing is saved anywhere: close the page and the draw is gone (the links you sent keep working).
+Without signing in, nothing is saved anywhere: close the page and the draw is gone (the links you sent keep working). The only thing published is the empty "Seen" notice when someone opens their link with the right PIN.
 
 ### Participant (`/#<payload>`)
 
